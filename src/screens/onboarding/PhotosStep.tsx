@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
-  Dimensions,
   Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,10 +16,12 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as ImagePicker from 'expo-image-picker';
 import { COLORS, FONTS } from '../../theme/colors';
 import { getOnboardingBgImage, type EventTypeKey, type SportTypeKey } from './typeBackgrounds';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+import { SCREEN_WIDTH, IS_SMALL_DEVICE, vScale } from '../../theme/responsive';
 
 const BG_FADE = '#FBFCFC';
+
+const HERO_HEIGHT = vScale(220);
+const CONTENT_TOP = IS_SMALL_DEVICE ? 120 : 160;
 const ACCENT = '#D63B5A';
 const MAX_PHOTOS = 6;
 
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 220,
+    height: HERO_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 160,
+    paddingTop: CONTENT_TOP,
     paddingBottom: 24,
   },
   headerRow: {

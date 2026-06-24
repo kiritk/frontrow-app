@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Dimensions,
   Pressable,
   Platform,
   Keyboard,
@@ -22,10 +21,12 @@ import { MLB_TEAMS, MLBTeam } from '../../data/mlbTeams';
 import { searchCities, City } from '../../lib/geonames';
 import { EventTypeValue } from './EventTypeStep';
 import { getOnboardingBgImage } from './typeBackgrounds';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+import { SCREEN_WIDTH, IS_SMALL_DEVICE, vScale } from '../../theme/responsive';
 
 const BG_FADE = '#FBFCFC';
+
+const HERO_HEIGHT = vScale(220);
+const CONTENT_TOP = IS_SMALL_DEVICE ? 120 : 160;
 
 export type SportTypeValue = 'nfl' | 'mlb' | 'nba' | 'soccer' | 'tennis' | 'other';
 export type SportTeam = NFLTeam | MLBTeam;
@@ -622,7 +623,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 220,
+    height: HERO_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -636,7 +637,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 160,
+    paddingTop: CONTENT_TOP,
     paddingBottom: 24,
   },
   headerRow: {
