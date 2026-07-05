@@ -11,11 +11,21 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS } from '../theme/colors';
+import { IS_SMALL_DEVICE } from '../theme/responsive';
 
 const THUMB_SIZE = 60;
 const TRACK_HEIGHT = 64;
 const TRACK_PADDING = 0;
 const COMPLETE_THRESHOLD = 0.85;
+
+// On short screens the fixed 64pt title + long intro + slider overflow a
+// space-between column and can clip the "Get started" control. Scale the hero
+// down so everything — most importantly the slider — stays on screen.
+const BG_HEIGHT = IS_SMALL_DEVICE ? '40%' : '45%';
+const TITLE_SIZE = IS_SMALL_DEVICE ? 48 : 64;
+const TITLE_LINE = IS_SMALL_DEVICE ? 54 : 70;
+const DESC_SIZE = IS_SMALL_DEVICE ? 16 : 20;
+const DESC_LINE = IS_SMALL_DEVICE ? 23 : 28;
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -162,7 +172,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FBFCFC',
   },
   background: {
-    height: '45%',
+    height: BG_HEIGHT,
     width: '100%',
   },
   backgroundImage: {
@@ -174,14 +184,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: '45%',
+    top: BG_HEIGHT,
     bottom: 0,
   },
   content: {
     flex: 1,
     paddingHorizontal: 28,
-    paddingTop: 24,
-    paddingBottom: 56,
+    paddingTop: IS_SMALL_DEVICE ? 16 : 24,
+    paddingBottom: IS_SMALL_DEVICE ? 32 : 56,
     justifyContent: 'space-between',
   },
   textBlock: {
@@ -189,17 +199,17 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: FONTS.instrumentSerifItalic,
-    fontSize: 64,
+    fontSize: TITLE_SIZE,
     color: COLORS.navy,
-    lineHeight: 70,
+    lineHeight: TITLE_LINE,
     letterSpacing: -1,
   },
   description: {
     fontFamily: FONTS.regular,
-    fontSize: 20,
+    fontSize: DESC_SIZE,
     color: COLORS.grayDark,
-    lineHeight: 28,
-    marginTop: 16,
+    lineHeight: DESC_LINE,
+    marginTop: IS_SMALL_DEVICE ? 12 : 16,
   },
   bottomContent: {
     alignItems: 'stretch',

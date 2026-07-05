@@ -5,16 +5,21 @@ import {
   StyleSheet,
   ImageBackground,
   TouchableOpacity,
-  Dimensions,
+  ScrollView,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONTS } from '../../theme/colors';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+import { SCREEN_WIDTH, IS_SMALL_DEVICE, vScale } from '../../theme/responsive';
 
 const BG_FADE = '#FBFCFC';
+
+// Hero image + the top padding that floats the title over it. Both shrink on
+// short screens so the six options + footer button never overflow into each
+// other (the iPad-style crowding that triggered review rejection).
+const HERO_HEIGHT = vScale(220);
+const CONTENT_TOP = IS_SMALL_DEVICE ? 120 : 165;
 
 type IonIcon = keyof typeof Ionicons.glyphMap;
 
@@ -60,7 +65,11 @@ export default function EventTypeStep({
       </ImageBackground>
 
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <View style={styles.scrollContent}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
           <View style={styles.headerRow}>
             {onBack ? (
               <TouchableOpacity
@@ -118,7 +127,7 @@ export default function EventTypeStep({
               );
             })}
           </View>
-        </View>
+        </ScrollView>
 
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom - 10, 6) }]}>
           <TouchableOpacity
@@ -148,7 +157,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 220,
+    height: HERO_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -156,9 +165,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: 24,
-    paddingTop: 165,
+    paddingTop: CONTENT_TOP,
     paddingBottom: 12,
   },
   headerRow: {
