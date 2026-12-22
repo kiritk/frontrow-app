@@ -12,6 +12,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { useAuth } from '../context/AuthContext';
 import { createEvent } from '../lib/eventService';
+import { registerOpenAddEvent } from '../lib/addEventControl';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, FONTS } from '../theme/colors';
 import { NFL_TEAMS, NFLTeam } from '../data/nflTeams';
 import { MLB_TEAMS, MLBTeam } from '../data/mlbTeams';
@@ -64,6 +65,12 @@ export default function AddEventButton({ onEventAdded }: { onEventAdded: () => v
   const [photos, setPhotos] = useState<string[]>([]);
   const [coverPhoto, setCoverPhoto] = useState<string | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+
+  // Let other screens (e.g. the Home empty state) open this form.
+  useEffect(() => registerOpenAddEvent(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setModalVisible(true);
+  }), []);
 
   // Team state
   const [homeTeam, setHomeTeam] = useState<SportTeam | null>(null);

@@ -130,7 +130,7 @@ export const getBackgroundSource = (event: EventData, homeTeam: any) => {
   }
 };
 
-const getTitleFont = (type: string) => {
+export const getTitleFont = (type: string) => {
   switch (type) {
     case 'concert':  return FONTS.audiowide;
     case 'theater':  return FONTS.limelight;
@@ -141,7 +141,7 @@ const getTitleFont = (type: string) => {
   }
 };
 
-const getTitleText = (title: string, type: string) => {
+export const getTitleText = (title: string, type: string) => {
   switch (type) {
     case 'concert':
     case 'theater':
