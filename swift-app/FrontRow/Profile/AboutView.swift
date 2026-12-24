@@ -14,6 +14,7 @@ struct AboutView: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
+        .safeAreaPadding(.bottom, FloatingTabBar.clearance)
         .background(Color.paper)
         .navigationTitle("About Front Row")
         .navigationBarTitleDisplayMode(.inline)

@@ -16,12 +16,17 @@ concurrency:
 
 jobs:
   test:
-    runs-on: xcode-27
+    name: ${{ matrix.device }}, ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        device: ["iPhone 17", "iPad Air 11-inch (M4)"]
+        # The oldest system the app supports, and the newest.
+        include:
+          - { runner: macos-26, system: iOS 26, device: iPhone 17 }
+          - { runner: macos-26, system: iOS 26, device: iPad Air 11-inch (M4) }
+          - { runner: xcode-27, system: iOS 27, device: iPhone 17 }
     defaults:
       run:
         working-directory: swift-app
@@ -42,7 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots ${{ matrix.device }}
+          name: screenshots ${{ matrix.device }}, ${{ matrix.system }}
           path: swift-app/build/screenshots
       # Small copies in the log let screenshots be reviewed without the download.
       - name: Preview screenshots

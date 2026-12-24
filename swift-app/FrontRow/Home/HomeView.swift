@@ -6,12 +6,11 @@ enum HomeRoute: Hashable {
 }
 
 struct HomeView: View {
+    @Binding var path: [HomeRoute]
     let onAdd: () -> Void
-    let onProfile: () -> Void
 
     @Environment(EventStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    @State private var path: [HomeRoute] = []
     @State private var filter = HomeFilter.none
     @State private var today = EventDay(.now)
     @Namespace private var cards
@@ -28,8 +27,7 @@ struct HomeView: View {
                     list(feed)
                 }
                 .background(Color.paper)
-                .clipShape(.rect(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous))
-                .ignoresSafeArea(edges: .bottom)
+                .clipShape(SheetShape())
             }
             .background(alignment: .top) {
                 Rectangle().fill(.headerBlue).frame(height: 220).ignoresSafeArea()
@@ -56,23 +54,14 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text("Front Row")
-                .font(.wordmark(27))
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button(action: onProfile) {
-                Image(systemName: "person.crop.circle")
-                    .font(.system(size: 28, weight: .light))
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Profile")
-        }
-        .foregroundStyle(.white)
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
-        .padding(.top, 4)
-        .padding(.bottom, 10)
+        Text("Front Row")
+            .font(.wordmark(27))
+            .foregroundStyle(.white)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 10)
     }
 
     private func list(_ feed: HomeFeed) -> some View {
@@ -107,8 +96,8 @@ struct HomeView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 24)
         }
+        .safeAreaPadding(.bottom, FloatingTabBar.clearance)
         .scrollIndicators(.hidden)
         .animation(.frontRow, value: filter)
         .accessibilityIdentifier("home-list")

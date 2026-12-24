@@ -1,54 +1,53 @@
 import SwiftUI
 
 struct RootView: View {
-    private enum Screen: Hashable {
-        case events, map, stats, add
-    }
-
-    private enum Sheet: Identifiable {
-        case add, profile
-        var id: Self { self }
-    }
-
-    @State private var screen = Screen.events
-    @State private var sheet: Sheet?
+    @State private var tab = AppTab.events
+    @State private var homePath: [HomeRoute] = []
+    @State private var isAdding = false
 
     var body: some View {
-        TabView(selection: selection) {
-            Tab("Events", systemImage: "ticket", value: .events) {
-                HomeView(onAdd: { sheet = .add }, onProfile: { sheet = .profile })
-            }
-            Tab("Map", systemImage: "map", value: .map) {
-                NotBuiltYet(title: "Map", systemImage: "map")
-            }
-            Tab("Stats", systemImage: "chart.bar", value: .stats) {
-                NotBuiltYet(title: "Stats", systemImage: "chart.bar")
-            }
-            // The search role is what places a tab in its own circle beside the
-            // bar. Selecting it opens the form instead.
-            Tab("Add event", systemImage: "plus", value: .add, role: .search) {
-                Color.paper
-            }
+        // Every screen stays alive, so each keeps its place when you return.
+        ZStack {
+            screen(.events) { HomeView(path: $homePath, onAdd: { isAdding = true }) }
+            screen(.map) { NotBuiltYet(title: "Map", systemImage: "map") }
+            screen(.stats) { NotBuiltYet(title: "Stats", systemImage: "chart.bar") }
+            screen(.profile) { ProfileView() }
         }
+        .overlay(alignment: .bottom) {
+            FloatingTabBar(selection: tab, onSelect: select, onAdd: { isAdding = true })
+                .background(alignment: .bottom) { fade }
+        }
+        .ignoresSafeArea(.keyboard)
         .tint(.navy)
-        .sheet(item: $sheet) { sheet in
-            switch sheet {
-            case .profile:
-                ProfileView()
-            case .add:
-                NotBuiltYet(title: "Add an event", systemImage: "hammer")
-                    .presentationDetents([.medium])
-            }
+        .sensoryFeedback(.selection, trigger: tab)
+        .sensoryFeedback(.impact(weight: .medium), trigger: isAdding) { _, isAdding in isAdding }
+        .sheet(isPresented: $isAdding) {
+            NotBuiltYet(title: "Add an event", systemImage: "hammer")
+                .presentationDetents([.medium])
         }
     }
 
-    private var selection: Binding<Screen> {
-        Binding(
-            get: { screen },
-            set: { newValue in
-                if newValue == .add { sheet = .add } else { screen = newValue }
-            }
-        )
+    private func screen(_ screen: AppTab, @ViewBuilder content: () -> some View) -> some View {
+        content()
+            .opacity(tab == screen ? 1 : 0)
+            .allowsHitTesting(tab == screen)
+            .accessibilityHidden(tab != screen)
+    }
+
+    /// Clear glass doesn't adapt to what is behind it, so the page fades out
+    /// under the bar to keep the icons readable.
+    private var fade: some View {
+        LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.8)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 120)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+    }
+
+    private func select(_ newTab: AppTab) {
+        // Tapping the open tab goes back to its first page.
+        if newTab == tab, newTab == .events { homePath.removeAll() }
+        tab = newTab
     }
 }
 

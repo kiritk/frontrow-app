@@ -21,8 +21,8 @@ struct EventDetailView: View {
                 .padding(.horizontal, 20)
                 .frame(maxWidth: 700, alignment: .leading)
             }
-            .padding(.bottom, 32)
         }
+        .safeAreaPadding(.bottom, FloatingTabBar.clearance)
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
         .background(Color.paper)

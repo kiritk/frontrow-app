@@ -64,8 +64,10 @@ final class HomeFlowTests: XCTestCase {
         app.buttons["Profile"].tap()
         XCTAssertTrue(app.buttons["Create account"].waitForExistence(timeout: 5))
         keepScreenshot("8-profile-guest")
-        app.buttons["Close"].tap()
-        XCTAssertTrue(app.buttons["Create account"].waitForNonExistence(timeout: 5))
+        app.buttons["Events"].tap()
+        XCTAssertTrue(app.buttons["ticket-lakers"].isHittable)
+        app.buttons["Add event"].tap()
+        XCTAssertTrue(app.staticTexts["Add an event"].waitForExistence(timeout: 5))
     }
 
     @MainActor

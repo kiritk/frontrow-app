@@ -12,7 +12,7 @@ This folder is named `swift-app`, not `ios`, because Expo treats a root `ios` fo
 
 | Folder | What it holds |
 | --- | --- |
-| `FrontRow/App` | Launch and the tab bar |
+| `FrontRow/App` | Launch and the glass tab bar |
 | `FrontRow/Home` | Home, filters, ticket cards and the Upcoming page |
 | `FrontRow/EventDetail` | The event page |
 | `FrontRow/Profile` | Profile for guests and members |

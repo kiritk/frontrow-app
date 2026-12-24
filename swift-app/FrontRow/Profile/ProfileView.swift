@@ -6,7 +6,6 @@ struct ProfileView: View {
 
     @Environment(Session.self) private var session
     @Environment(EventStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var path: [Page] = []
     @State private var confirmation: Confirmation?
@@ -34,14 +33,12 @@ struct ProfileView: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
+            .safeAreaPadding(.bottom, FloatingTabBar.clearance)
             .scrollBounceBehavior(.basedOnSize)
             .background(Color.paper)
             .navigationTitle("Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
-                }
                 if session.user != .guest {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Edit") { path.append(.edit) }
