@@ -1,0 +1,13 @@
+name: Header lab
+on:
+  push:
+    branches: [claude/header-lab]
+permissions:
+  contents: read
+jobs:
+  shoot:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: header-lab/shoot.sh
