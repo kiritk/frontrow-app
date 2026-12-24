@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the lab app without an Xcode project, then prints screenshots and recordings to the log.
+# Builds the lab app without an Xcode project, then prints screenshots to the log.
 set -euo pipefail
 cd "$(dirname "$0")"
 id=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name == "iPhone 17")] | last | .udid // empty')
@@ -13,15 +13,11 @@ xcrun simctl status_bar "$id" override --time 9:41 --batteryState discharging --
 b=app.frontrow.headerlab
 emit() { echo "::group::$1"; base64 -i "$2" | fold -w 60000 | while read -r l; do echo "FILE $1 $l"; done; echo "::endgroup::"; }
 xcrun simctl launch "$id" $b > /dev/null; sleep 12
-for v in A B C; do
+for v in all shareonly; do
   for s in top scrolled; do
     xcrun simctl launch --terminate-running-process "$id" $b -variant $v -state $s > /dev/null; sleep 7
     xcrun simctl io "$id" screenshot --type=png shot.png 2> /dev/null
     sips -s format jpeg -s formatOptions 88 shot.png --out shot.jpg > /dev/null
     emit $v-$s.jpg shot.jpg
   done
-  xcrun simctl launch --terminate-running-process "$id" $b -variant $v -state motion > /dev/null
-  xcrun simctl io "$id" recordVideo --codec=h264 --force raw.mov 2> /dev/null & p=$!
-  sleep 11; kill -INT $p; wait $p || true
-  avconvert --preset Preset1280x720 --source raw.mov --output motion.mp4 --replace > /dev/null && emit $v-motion.mp4 motion.mp4 || echo "no video for $v"
 done

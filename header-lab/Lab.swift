@@ -13,11 +13,7 @@ func arg(_ name: String) -> String? {
 @main struct LabApp: App {
     var body: some Scene {
         WindowGroup {
-            switch arg("variant") {
-            case "B": TitleHeader()
-            case "C": PictureHeader()
-            default: LogoHeader()
-            }
+            LogoHeader(shareOnly: arg("variant") == "shareonly")
         }
     }
 }
@@ -47,11 +43,19 @@ struct FilterMenu: View {
     }
 }
 
+/// Search and filter share one glass capsule. Share gets its own at the far right.
 struct Actions: ToolbarContent {
+    var shareOnly = false
     var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            Button("Search", systemImage: "magnifyingglass") {}
-            FilterMenu()
+        if !shareOnly {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("Search", systemImage: "magnifyingglass") {}
+                FilterMenu()
+            }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            ShareLink(item: "My events on Front Row")
         }
     }
 }
@@ -88,8 +92,9 @@ struct AutoScroll: ViewModifier {
     }
 }
 
-// A. The logo sits in the system bar, level with the buttons.
+// The logo sits in the system bar, level with the buttons.
 struct LogoHeader: View {
+    var shareOnly = false
     var body: some View {
         NavigationStack {
             ScrollView { Blank() }
@@ -101,110 +106,9 @@ struct LogoHeader: View {
                     ToolbarItem(placement: .topBarLeading) { Wordmark().foregroundStyle(navy) }
                         .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .title) { Color.clear.frame(width: 1, height: 1) }
-                    Actions()
+                    Actions(shareOnly: shareOnly)
                 }
         }
         .tint(navy)
-    }
-}
-
-// B. Apple's large title, which is also the menu for what the list shows.
-struct TitleHeader: View {
-    @State private var scope = "All events"
-    var scopes: some View {
-        Picker("Show", selection: $scope) {
-            ForEach(["All events", "Upcoming", "Past"], id: \.self) { Text($0) }
-        }
-    }
-    var body: some View {
-        NavigationStack {
-            ScrollView { Blank() }
-                .modifier(AutoScroll(distance: 230))
-                .background(paper)
-                .navigationTitle(scope)
-                .navigationSubtitle("Lakers vs Celtics in 4 days")
-                .toolbarTitleDisplayMode(.large)
-                .toolbarTitleMenu { scopes }
-                .toolbar {
-                    ToolbarItem(placement: .largeTitle) {
-                        Menu { scopes } label: {
-                            HStack(spacing: 8) {
-                                Text(scope).font(.largeTitle.bold())
-                                Image(systemName: "chevron.down").font(.headline).foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .tint(.primary)
-                    }
-                    Actions()
-                }
-        }
-        .tint(navy)
-    }
-}
-
-// C. The next event's picture runs behind a clear system bar and stretches when pulled.
-struct PictureHeader: View {
-    @State private var overPicture = true
-    let height: CGFloat = 430
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 0) {
-                    hero
-                    Blank().environment(\.colorScheme, .light)
-                }
-            }
-            .modifier(AutoScroll(distance: 470))
-            .ignoresSafeArea(edges: .top)
-            .scrollEdgeEffectHidden(overPicture, for: .top)
-            .background(paper)
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y < height - 110 } action: { _, now in
-                withAnimation(.smooth(duration: 0.25)) { overPicture = now }
-            }
-            .navigationTitle("Front Row")
-            .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Wordmark().foregroundStyle(overPicture ? .white : navy)
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .title) { Color.clear.frame(width: 1, height: 1) }
-                Actions()
-            }
-        }
-        .tint(overPicture ? .white : navy)
-        .preferredColorScheme(overPicture ? .dark : .light)
-    }
-
-    var hero: some View {
-        Color.clear
-            .frame(height: height)
-            .overlay {
-                Image(uiImage: UIImage(named: "basketball.jpg")!)
-                    .resizable().scaledToFill()
-                    .accessibilityHidden(true)
-            }
-            .overlay {
-                LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0),
-                                       .init(color: .clear, location: 0.35),
-                                       .init(color: .black.opacity(0.1), location: 0.5),
-                                       .init(color: .black.opacity(0.8), location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-            }
-            .clipped()
-            .visualEffect { content, proxy in
-                let pull = max(0, proxy.frame(in: .scrollView).minY)
-                return content.scaleEffect(1 + pull / proxy.size.height, anchor: .bottom)
-            }
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("In 4 days").font(.headline)
-                    Text("Lakers vs Celtics").font(.largeTitle.bold())
-                    Text("December 28, 2026 at Crypto.com Arena").font(.subheadline).opacity(0.85)
-                }
-                .foregroundStyle(.white)
-                .padding(20)
-            }
     }
 }
