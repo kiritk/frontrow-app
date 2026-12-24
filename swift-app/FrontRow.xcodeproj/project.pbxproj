@@ -357,6 +357,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FrontRow.app/FrontRow";
 			};
 			name = Debug;
@@ -368,6 +369,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FrontRow.app/FrontRow";
 			};
 			name = Release;
@@ -387,6 +389,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				TEST_TARGET_NAME = FrontRow;
 			};
 			name = Debug;
@@ -397,6 +400,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				TEST_TARGET_NAME = FrontRow;
 			};
 			name = Release;

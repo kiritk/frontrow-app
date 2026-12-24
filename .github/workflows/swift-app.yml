@@ -26,7 +26,7 @@ jobs:
       run:
         working-directory: swift-app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build and test
         run: |
           set -o pipefail
@@ -44,3 +44,16 @@ jobs:
         with:
           name: screenshots ${{ matrix.device }}
           path: swift-app/build/screenshots
+      # Small copies in the log let screenshots be reviewed without the download.
+      - name: Preview screenshots
+        if: always()
+        run: |
+          cd build/screenshots
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' manifest.json |
+          while IFS=$'\t' read -r file name; do
+            case "$name" in [0-9]-*) ;; *) continue ;; esac
+            sips -Z 1100 -s format jpeg -s formatOptions 60 "$file" --out preview.jpg > /dev/null
+            echo "::group::$name"
+            echo "PREVIEW $name $(base64 -i preview.jpg | tr -d '\n')"
+            echo "::endgroup::"
+          done
