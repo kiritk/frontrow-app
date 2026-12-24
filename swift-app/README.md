@@ -21,7 +21,7 @@ This folder is named `swift-app`, not `ios`, because Expo treats a root `ios` fo
 
 ## Not built yet
 
-Events are samples. Saving, sync, sign-in, adding events, the map and profile come next. Stats shows "Coming Soon..." and, like sharing, is planned for after the first release.
+Events are samples. Saving, sync, sign-in, adding events, the map and profile come next. Stats and sharing are planned for after the first release.
 
 ## Artwork
 
