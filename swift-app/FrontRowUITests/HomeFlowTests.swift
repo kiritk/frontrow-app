@@ -57,6 +57,29 @@ final class HomeFlowTests: XCTestCase {
     }
 
     @MainActor
+    func testGuestProfile() {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Profile"].waitForExistence(timeout: 20))
+        app.buttons["Profile"].tap()
+        XCTAssertTrue(app.buttons["Create account"].waitForExistence(timeout: 5))
+        keepScreenshot("8-profile-guest")
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Create account"].waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSignedInProfile() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-signedIn"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Profile"].waitForExistence(timeout: 20))
+        app.buttons["Profile"].tap()
+        XCTAssertTrue(app.buttons["Sign out"].waitForExistence(timeout: 5))
+        keepScreenshot("9-profile-signed-in")
+    }
+
+    @MainActor
     private func keepScreenshot(_ name: String) {
         // Let the transition finish so the picture shows the settled screen.
         Thread.sleep(forTimeInterval: 1)

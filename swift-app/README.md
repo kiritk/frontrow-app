@@ -15,13 +15,14 @@ This folder is named `swift-app`, not `ios`, because Expo treats a root `ios` fo
 | `FrontRow/App` | Launch and the tab bar |
 | `FrontRow/Home` | Home, filters, ticket cards and the Upcoming page |
 | `FrontRow/EventDetail` | The event page |
+| `FrontRow/Profile` | Profile for guests and members |
 | `FrontRow/Model` | Events, teams and the rules for what Home shows |
 | `FrontRow/Design` | Colors, fonts, artwork and the ticket shape |
 | `Config` | App settings and font licenses |
 
 ## Not built yet
 
-Events are samples. Saving, sync, sign-in, adding events, the map and profile come next. Stats and sharing are planned for after the first release.
+Events are samples. Saving, sync, sign-in, adding events, the map and Stats come next. Sharing is planned for after the first release.
 
 ## Artwork
 

@@ -26,8 +26,10 @@ struct TicketShape: Shape {
 
 /// The dashed line between the two notches.
 struct TearLine: Shape {
+    var stubWidth: CGFloat = TicketShape.stubWidth
+
     nonisolated func path(in rect: CGRect) -> Path {
-        let x = rect.maxX - TicketShape.stubWidth
+        let x = rect.maxX - stubWidth
         let inset = TicketShape.notchRadius + 3
         return Path { path in
             path.move(to: CGPoint(x: x, y: rect.minY + inset))

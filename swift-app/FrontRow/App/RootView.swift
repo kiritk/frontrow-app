@@ -2,13 +2,12 @@ import SwiftUI
 
 struct RootView: View {
     private enum Screen: Hashable {
-        case events, map, add
+        case events, map, stats, add
     }
 
-    private enum Sheet: String, Identifiable {
-        case add = "Add an event"
-        case profile = "Profile"
-        var id: String { rawValue }
+    private enum Sheet: Identifiable {
+        case add, profile
+        var id: Self { self }
     }
 
     @State private var screen = Screen.events
@@ -22,6 +21,9 @@ struct RootView: View {
             Tab("Map", systemImage: "map", value: .map) {
                 NotBuiltYet(title: "Map", systemImage: "map")
             }
+            Tab("Stats", systemImage: "chart.bar", value: .stats) {
+                NotBuiltYet(title: "Stats", systemImage: "chart.bar")
+            }
             // The search role is what places a tab in its own circle beside the
             // bar. Selecting it opens the form instead.
             Tab("Add event", systemImage: "plus", value: .add, role: .search) {
@@ -30,8 +32,13 @@ struct RootView: View {
         }
         .tint(.navy)
         .sheet(item: $sheet) { sheet in
-            NotBuiltYet(title: sheet.rawValue, systemImage: "hammer")
-                .presentationDetents([.medium])
+            switch sheet {
+            case .profile:
+                ProfileView()
+            case .add:
+                NotBuiltYet(title: "Add an event", systemImage: "hammer")
+                    .presentationDetents([.medium])
+            }
         }
     }
 
@@ -46,7 +53,7 @@ struct RootView: View {
 }
 
 /// Marks a part of the app that the rebuild hasn't reached.
-private struct NotBuiltYet: View {
+struct NotBuiltYet: View {
     let title: String
     let systemImage: String
 
