@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     private enum Screen: Hashable {
-        case events, map, add
+        case events, map, stats, add
     }
 
     private enum Sheet: String, Identifiable {
@@ -21,6 +21,10 @@ struct RootView: View {
             }
             Tab("Map", systemImage: "map", value: .map) {
                 NotBuiltYet(title: "Map", systemImage: "map")
+            }
+            Tab("Stats", systemImage: "chart.bar", value: .stats) {
+                ContentUnavailableView("Coming Soon...", systemImage: "chart.bar")
+                    .background(Color.paper)
             }
             // The search role is what places a tab in its own circle beside the
             // bar. Selecting it opens the form instead.
