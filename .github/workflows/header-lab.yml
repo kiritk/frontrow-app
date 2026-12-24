@@ -6,14 +6,9 @@ permissions:
   contents: read
 jobs:
   shoot:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26, macos-15]
-    runs-on: ${{ matrix.runner }}
+    # One Mac only: when a second one is cancelled, GitHub emails that the run was not successful.
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-      - if: matrix.runner == 'macos-15'
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - run: header-lab/shoot.sh
