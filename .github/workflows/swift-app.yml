@@ -1,0 +1,46 @@
+name: Swift app
+
+on:
+  pull_request:
+    paths: ["swift-app/**", ".github/workflows/swift-app.yml"]
+  push:
+    branches: [main]
+    paths: ["swift-app/**", ".github/workflows/swift-app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ["iPhone 17", "iPad Air 11-inch (M4)"]
+    defaults:
+      run:
+        working-directory: swift-app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project FrontRow.xcodeproj -scheme FrontRow \
+            -destination "platform=iOS Simulator,name=${{ matrix.device }}" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath build/tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning:|Test Case|Test run|✘|\\*\\*"
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path build/tests.xcresult --output-path build/screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots ${{ matrix.device }}
+          path: swift-app/build/screenshots
