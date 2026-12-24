@@ -1,0 +1,419 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		DFFAF95986A528A707D65C59 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = 37974F95A2C314DE0C5BAA25;
+			remoteInfo = FrontRow;
+		};
+		CA74253F573EAEF01AF94D4F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 37974F95A2C314DE0C5BAA25;
+			targetProxy = DFFAF95986A528A707D65C59;
+		};
+		8922547A8572FBF04A80802E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = 37974F95A2C314DE0C5BAA25;
+			remoteInfo = FrontRow;
+		};
+		9C067EC94F0E2DC09734D54D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 37974F95A2C314DE0C5BAA25;
+			targetProxy = 8922547A8572FBF04A80802E;
+		};
+		E3DFB9F0BBF383BAF9BE0357 /* FrontRow.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = FrontRow.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		F233A21CF227D6359063FB4B /* FrontRow */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FrontRow;
+			sourceTree = "<group>";
+		};
+		8F263887EEDA413E58866AA2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F5C15F7CDA01FCD5001DACB7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8EB45C75DC25792D96C18FC0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		37974F95A2C314DE0C5BAA25 /* FrontRow */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9332A56143F79C839F9D5657;
+			buildPhases = (
+				8F263887EEDA413E58866AA2,
+				F5C15F7CDA01FCD5001DACB7,
+				8EB45C75DC25792D96C18FC0,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F233A21CF227D6359063FB4B,
+			);
+			name = FrontRow;
+			productName = FrontRow;
+			productReference = E3DFB9F0BBF383BAF9BE0357;
+			productType = "com.apple.product-type.application";
+		};
+		3E097F34C35A695363B367A1 /* FrontRowTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = FrontRowTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BEA6DB072CF2C62A83EF70DE /* FrontRowTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FrontRowTests;
+			sourceTree = "<group>";
+		};
+		A50C849260D2516BF42DF77C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		499A92AD65B8BC911153CEE2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BF52C7004D77FC26FDCC8208 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E62A2456B8293A65FCAA16B /* FrontRowTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10A01590AC8200C708A27517;
+			buildPhases = (
+				A50C849260D2516BF42DF77C,
+				499A92AD65B8BC911153CEE2,
+				BF52C7004D77FC26FDCC8208,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CA74253F573EAEF01AF94D4F,
+			);
+			fileSystemSynchronizedGroups = (
+				BEA6DB072CF2C62A83EF70DE,
+			);
+			name = FrontRowTests;
+			productName = FrontRowTests;
+			productReference = 3E097F34C35A695363B367A1;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7EC96387F8CD05FE6DC2070D /* FrontRowUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = FrontRowUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		231D9D8F68910B13346FFCE5 /* FrontRowUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FrontRowUITests;
+			sourceTree = "<group>";
+		};
+		81AE4BF63C417F696235ABF5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B19FB6D0E16F052076BBE7FB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7642E32B6C36276D753847F9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2551BE2470DB80BA88BA6A03 /* FrontRowUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B8716A709DCC4FCFB0B5D80A;
+			buildPhases = (
+				81AE4BF63C417F696235ABF5,
+				B19FB6D0E16F052076BBE7FB,
+				7642E32B6C36276D753847F9,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9C067EC94F0E2DC09734D54D,
+			);
+			fileSystemSynchronizedGroups = (
+				231D9D8F68910B13346FFCE5,
+			);
+			name = FrontRowUITests;
+			productName = FrontRowUITests;
+			productReference = 7EC96387F8CD05FE6DC2070D;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		61D7045AFA1BAF3A573717F0 /* Config */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = Config;
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E3DFB9F0BBF383BAF9BE0357,
+				3E097F34C35A695363B367A1,
+				7EC96387F8CD05FE6DC2070D,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FAD58DE7366495DB4650CFEF /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				F233A21CF227D6359063FB4B,
+				BEA6DB072CF2C62A83EF70DE,
+				231D9D8F68910B13346FFCE5,
+				61D7045AFA1BAF3A573717F0,
+				86024CAD1E83101D97359D73,
+			);
+			sourceTree = "<group>";
+		};
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2710;
+				LastUpgradeCheck = 2710;
+				TargetAttributes = {
+					4E62A2456B8293A65FCAA16B = { TestTargetID = 37974F95A2C314DE0C5BAA25; };
+					2551BE2470DB80BA88BA6A03 = { TestTargetID = 37974F95A2C314DE0C5BAA25; };
+				};
+			};
+			buildConfigurationList = 2929D8BC0CA11EC77EAF5AA0;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = FAD58DE7366495DB4650CFEF;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 86024CAD1E83101D97359D73;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				37974F95A2C314DE0C5BAA25,
+				4E62A2456B8293A65FCAA16B,
+				2551BE2470DB80BA88BA6A03,
+			);
+		};
+		436E18EB5046E43CD055BC12 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = N9PVYPS4CF;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		26BB7247BF4F892127082FEE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = N9PVYPS4CF;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0.0;
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		2929D8BC0CA11EC77EAF5AA0 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				436E18EB5046E43CD055BC12,
+				26BB7247BF4F892127082FEE,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		082486769A163228BF8464F4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Front Row Beta";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		88EBDF45C364085DBF9DFAA3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Front Row Beta";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		9332A56143F79C839F9D5657 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				082486769A163228BF8464F4,
+				88EBDF45C364085DBF9DFAA3,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0BB0A83BC7088CA6DF28A332 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FrontRow.app/FrontRow";
+			};
+			name = Debug;
+		};
+		7ACDB9AD674F2D5EE6689831 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FrontRow.app/FrontRow";
+			};
+			name = Release;
+		};
+		10A01590AC8200C708A27517 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0BB0A83BC7088CA6DF28A332,
+				7ACDB9AD674F2D5EE6689831,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E6FAC35CFB1541717C182B68 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TEST_TARGET_NAME = FrontRow;
+			};
+			name = Debug;
+		};
+		FC0C1D44F67F943289062CB4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frontrow.live.beta.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TEST_TARGET_NAME = FrontRow;
+			};
+			name = Release;
+		};
+		B8716A709DCC4FCFB0B5D80A /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E6FAC35CFB1541717C182B68,
+				FC0C1D44F67F943289062CB4,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}

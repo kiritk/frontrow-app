@@ -1,0 +1,73 @@
+name: Swift app
+
+on:
+  pull_request:
+    paths: ["swift-app/**", ".github/workflows/swift-app.yml"]
+  push:
+    branches: [main]
+    paths: ["swift-app/**", ".github/workflows/swift-app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.device }}, ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest system the app supports, and the newest.
+        include:
+          - { runner: macos-26, system: iOS 26, device: iPhone 17 }
+          - { runner: macos-26, system: iOS 26, device: iPad Air 11-inch (M4) }
+          - { runner: xcode-27, system: iOS 27, device: iPhone 17 }
+    defaults:
+      run:
+        working-directory: swift-app
+    steps:
+      - uses: actions/checkout@v5
+      # Picking the simulator by its id avoids xcodebuild failing to match a name.
+      - name: Choose simulator
+        run: |
+          id=$(xcrun simctl list devices available --json |
+            jq -r --arg name "${{ matrix.device }}" \
+              '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name == $name)] | last | .udid // empty')
+          test -n "$id" || { xcrun simctl list devices available; exit 1; }
+          xcrun simctl bootstatus "$id" -b
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project FrontRow.xcodeproj -scheme FrontRow \
+            -destination "platform=iOS Simulator,id=$SIMULATOR" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath build/tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning:|Test Case|Test run|✘|\\*\\*"
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path build/tests.xcresult --output-path build/screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots ${{ matrix.device }}, ${{ matrix.system }}
+          path: swift-app/build/screenshots
+      # Small copies in the log let screenshots be reviewed without the download.
+      - name: Preview screenshots
+        if: always()
+        run: |
+          cd build/screenshots
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' manifest.json |
+          while IFS=$'\t' read -r file name; do
+            case "$name" in [0-9]-*) ;; *) continue ;; esac
+            sips -Z 1100 -s format jpeg -s formatOptions 60 "$file" --out preview.jpg > /dev/null
+            echo "::group::$name"
+            echo "PREVIEW $name $(base64 -i preview.jpg | tr -d '\n')"
+            echo "::endgroup::"
+          done
