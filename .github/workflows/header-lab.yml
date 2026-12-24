@@ -6,8 +6,14 @@ permissions:
   contents: read
 jobs:
   shoot:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-15]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+      - if: matrix.runner == 'macos-15'
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - run: header-lab/shoot.sh
