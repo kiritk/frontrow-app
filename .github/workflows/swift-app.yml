@@ -32,12 +32,21 @@ jobs:
         working-directory: swift-app
     steps:
       - uses: actions/checkout@v5
+      # Picking the simulator by its id avoids xcodebuild failing to match a name.
+      - name: Choose simulator
+        run: |
+          id=$(xcrun simctl list devices available --json |
+            jq -r --arg name "${{ matrix.device }}" \
+              '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name == $name)] | last | .udid // empty')
+          test -n "$id" || { xcrun simctl list devices available; exit 1; }
+          xcrun simctl bootstatus "$id" -b
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
       - name: Build and test
         run: |
           set -o pipefail
           xcodebuild test \
             -project FrontRow.xcodeproj -scheme FrontRow \
-            -destination "platform=iOS Simulator,name=${{ matrix.device }}" \
+            -destination "platform=iOS Simulator,id=$SIMULATOR" \
             -parallel-testing-enabled NO \
             -resultBundlePath build/tests.xcresult \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning:|Test Case|Test run|✘|\\*\\*"

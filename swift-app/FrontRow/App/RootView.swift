@@ -4,6 +4,7 @@ struct RootView: View {
     @State private var tab = AppTab.events
     @State private var homePath: [HomeRoute] = []
     @State private var isAdding = false
+    @Environment(StatusBar.self) private var statusBar
 
     var body: some View {
         // Every screen stays alive, so each keeps its place when you return.
@@ -13,10 +14,11 @@ struct RootView: View {
             screen(.stats) { NotBuiltYet(title: "Stats", systemImage: "chart.bar") }
             screen(.profile) { ProfileView() }
         }
+        .overlay(alignment: .bottom) { fade }
         .overlay(alignment: .bottom) {
             FloatingTabBar(selection: tab, onSelect: select, onAdd: { isAdding = true })
-                .background(alignment: .bottom) { fade }
         }
+        .onChange(of: tab) { statusBar.isOnEventsTab = tab == .events }
         .ignoresSafeArea(.keyboard)
         .tint(.navy)
         .sensoryFeedback(.selection, trigger: tab)
@@ -37,10 +39,13 @@ struct RootView: View {
     /// Clear glass doesn't adapt to what is behind it, so the page fades out
     /// under the bar to keep the icons readable.
     private var fade: some View {
-        LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.8)],
-                       startPoint: .top, endPoint: .bottom)
-            .frame(height: 120)
-            .ignoresSafeArea()
+        Color.clear
+            .frame(height: 96)
+            .background(
+                LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.8)],
+                               startPoint: .top, endPoint: .bottom),
+                ignoresSafeAreaEdges: .bottom
+            )
             .allowsHitTesting(false)
     }
 

@@ -10,7 +10,6 @@ struct HomeView: View {
     let onAdd: () -> Void
 
     @Environment(EventStore.self) private var store
-    @Environment(\.scenePhase) private var scenePhase
     @State private var filter = HomeFilter.none
     @State private var today = EventDay(.now)
     @Namespace private var cards
@@ -47,9 +46,9 @@ struct HomeView: View {
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: path) { old, new in new.count > old.count }
-        .onChange(of: scenePhase) {
-            // The app may have been left open overnight.
-            if scenePhase == .active { today = EventDay(.now) }
+        // Sent at midnight, or on return if the app was left open overnight.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            today = EventDay(.now)
         }
     }
 

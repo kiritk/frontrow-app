@@ -5,6 +5,7 @@ struct EventDetailView: View {
     let event: Event
     let today: EventDay
 
+    @Environment(StatusBar.self) private var statusBar
     @ScaledMetric(relativeTo: .title) private var heroHeight = 400
 
     var body: some View {
@@ -25,6 +26,12 @@ struct EventDetailView: View {
         .safeAreaPadding(.bottom, FloatingTabBar.clearance)
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y > heroHeight - 40
+        } action: { _, isPast in
+            statusBar.isPastArtwork = isPast
+        }
+        .onDisappear { statusBar.isPastArtwork = false }
         .background(Color.paper)
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)

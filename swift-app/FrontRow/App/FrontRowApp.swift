@@ -1,18 +1,42 @@
 import SwiftUI
 
+/// Starts the app through UIKit rather than SwiftUI's `App`, because SwiftUI
+/// can't show light status bar text on a screen that is otherwise light mode.
 @main
-struct FrontRowApp: App {
-    @State private var store = EventStore(events: Self.startingEvents)
-    @State private var session = Self.startingSession
+final class FrontRowApp: UIResponder, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication, configurationForConnecting session: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
+    }
+}
 
-    var body: some Scene {
-        WindowGroup {
-            RootView()
-                .environment(store)
-                .environment(session)
-                // The approved design is light only.
-                .preferredColorScheme(.light)
-        }
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    // Shared, so two windows on iPad show the same events.
+    private static let store = EventStore(events: startingEvents)
+    private static let session = startingSession
+
+    func scene(
+        _ scene: UIScene, willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let statusBar = StatusBar()
+        let root = RootView()
+            .environment(Self.store)
+            .environment(Self.session)
+            .environment(statusBar)
+        let window = UIWindow(windowScene: scene)
+        // The approved design is light only.
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = RootController(rootView: root, statusBar: statusBar)
+        window.makeKeyAndVisible()
+        self.window = window
     }
 
     private static var startingSession: Session {
