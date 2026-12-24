@@ -23,7 +23,7 @@ func arg(_ name: String) -> String? {
 }
 
 struct Wordmark: View {
-    var size: CGFloat = 32
+    var size: CGFloat = 34
     var body: some View {
         Text("Front Row")
             .font(.custom("InstrumentSerif-Italic", size: size, relativeTo: .largeTitle))
@@ -111,6 +111,11 @@ struct LogoHeader: View {
 // B. Apple's large title, which is also the menu for what the list shows.
 struct TitleHeader: View {
     @State private var scope = "All events"
+    var scopes: some View {
+        Picker("Show", selection: $scope) {
+            ForEach(["All events", "Upcoming", "Past"], id: \.self) { Text($0) }
+        }
+    }
     var body: some View {
         NavigationStack {
             ScrollView { Blank() }
@@ -118,13 +123,21 @@ struct TitleHeader: View {
                 .background(paper)
                 .navigationTitle(scope)
                 .navigationSubtitle("Lakers vs Celtics in 4 days")
-                .toolbarTitleDisplayMode(.inlineLarge)
-                .toolbarTitleMenu {
-                    Picker("Show", selection: $scope) {
-                        ForEach(["All events", "Upcoming", "Past"], id: \.self) { Text($0) }
+                .toolbarTitleDisplayMode(.large)
+                .toolbarTitleMenu { scopes }
+                .toolbar {
+                    ToolbarItem(placement: .largeTitle) {
+                        Menu { scopes } label: {
+                            HStack(spacing: 8) {
+                                Text(scope).font(.largeTitle.bold())
+                                Image(systemName: "chevron.down").font(.headline).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .tint(.primary)
                     }
+                    Actions()
                 }
-                .toolbar { Actions() }
         }
         .tint(navy)
     }
@@ -144,6 +157,7 @@ struct PictureHeader: View {
             }
             .modifier(AutoScroll(distance: 470))
             .ignoresSafeArea(edges: .top)
+            .scrollEdgeEffectHidden(overPicture, for: .top)
             .background(paper)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y < height - 110 } action: { _, now in
                 withAnimation(.smooth(duration: 0.25)) { overPicture = now }
