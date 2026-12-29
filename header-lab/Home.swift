@@ -19,9 +19,12 @@ struct Show: Identifiable, Hashable {
     /// Which part of the picture a wide ticket shows, from 0 (top) to 1 (bottom).
     var focus: CGFloat = 0.5
     var teams: [Team] = []
+    /// Days until the event. Only read for upcoming events.
+    var daysLeft = 0
 }
 
-let nextShow = Show(id: "next", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 2, 2027", art: "basketball", focus: 0.45)
+let nextShow = Show(id: "next", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 2, 2027", art: "basketball", daysLeft: 4)
+let laterShow = Show(id: "later", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 21, 2027", art: "basketball", daysLeft: 23)
 
 struct Season: Identifiable {
     let title: String
@@ -48,27 +51,32 @@ let seasons = [
 
 // MARK: Page
 
-/// Everything on the white sheet.
+/// Everything on the white sheet: completed events, and one small way to the upcoming ones.
 struct HomeContent: View {
+    let upcoming: Int
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SearchRow()
                 .padding(.bottom, 20)
 
-            SectionHeader(title: "Upcoming", count: 3) {
-                Button("View all") {}
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(navy)
-                    .buttonStyle(.plain)
-            }
-            TicketCard(show: nextShow, daysLeft: 4)
-                .padding(.bottom, 24)
-
             ForEach(seasons) { season in
                 SectionHeader(title: season.title) {
-                    Text(season.shows.count == 1 ? "1 event" : "\(season.shows.count) events")
-                        .font(.subheadline)
-                        .foregroundStyle(quiet)
+                    if season.id == seasons.first?.id && upcoming > 0 {
+                        Button {} label: {
+                            HStack(spacing: 4) {
+                                Text("\(upcoming) upcoming")
+                                Image(systemName: "chevron.right").imageScale(.small)
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(navy)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Text(season.shows.count == 1 ? "1 event" : "\(season.shows.count) events")
+                            .font(.subheadline)
+                            .foregroundStyle(quiet)
+                    }
                 }
                 VStack(spacing: 10) {
                     ForEach(season.shows) { TicketCard(show: $0) }
@@ -85,7 +93,6 @@ struct HomeContent: View {
 
 struct SectionHeader<Trailing: View>: View {
     let title: String
-    var count: Int?
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
@@ -93,9 +100,6 @@ struct SectionHeader<Trailing: View>: View {
             Text(title)
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
-            if let count {
-                Text("\(count)").font(.title2).foregroundStyle(quiet)
-            }
             Spacer()
             trailing
         }
@@ -178,11 +182,10 @@ struct Artwork: View {
     }
 }
 
-/// One event as a wide, short picture ticket. The next event also counts down the days.
+/// One event as a wide, short picture ticket.
 struct TicketCard: View {
     static let height: CGFloat = 122
     let show: Show
-    var daysLeft: Int?
 
     var body: some View {
         Artwork(show: show)
@@ -192,27 +195,17 @@ struct TicketCard: View {
                 LinearGradient(stops: [
                     .init(color: .black.opacity(0.78), location: 0),
                     .init(color: .black.opacity(0.5), location: 0.42),
-                    .init(color: .black.opacity(daysLeft == nil ? 0 : 0.35), location: 0.78),
-                    .init(color: .black.opacity(daysLeft == nil ? 0 : 0.6), location: 1),
+                    .init(color: .black.opacity(0), location: 0.78),
                 ], startPoint: .leading, endPoint: .trailing)
             }
             .overlay(alignment: .bottom) {
-                HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(show.title).font(.title3.bold())
-                        Text(show.venue).font(.footnote.weight(.medium))
-                        Text(show.date).font(.footnote.weight(.medium)).opacity(0.85)
-                    }
-                    .lineLimit(1)
-                    Spacer(minLength: 12)
-                    if let daysLeft {
-                        VStack(alignment: .trailing, spacing: -3) {
-                            Text("\(daysLeft)").font(.system(size: 44, weight: .bold)).monospacedDigit()
-                            Text(daysLeft == 1 ? "day to go" : "days to go").font(.footnote.weight(.semibold))
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(show.title).font(.title3.bold())
+                    Text(show.venue).font(.footnote.weight(.medium))
+                    Text(show.date).font(.footnote.weight(.medium)).opacity(0.85)
                 }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 14)

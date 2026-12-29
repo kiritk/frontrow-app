@@ -72,41 +72,135 @@ struct AutoScroll: ViewModifier {
     }
 }
 
-/// Home: the system navigation bar over the blue, and a white sheet that holds the events.
+/// Home: the system navigation bar over the blue, and a white sheet that holds the completed events.
+/// When the next event is less than 14 days away, its picture takes over the top 35% of the screen.
 struct HomeShell: View {
+    private let next = arg("variant") == "plain" ? laterShow : nextShow
+    /// 0 with the picture fully open, 1 once the sheet has slid up to the navigation bar.
+    @State private var closed: CGFloat = 0
+
+    private var takesOver: Bool { next.daysLeft < 14 }
+
     var body: some View {
         NavigationStack {
-            ScrollView { HomeContent() }
+            GeometryReader { page in
+                let screen = page.size.height + page.safeAreaInsets.top + page.safeAreaInsets.bottom
+                let sheetTop = page.safeAreaInsets.top + 11
+                let open: CGFloat = takesOver ? max(140, screen * 0.35 - sheetTop) : 0
+
+                ScrollView {
+                    VStack(spacing: 0) {
+                        if takesOver {
+                            NextEvent(show: next)
+                                .frame(height: open, alignment: .bottom)
+                                .opacity(1 - closed * 1.6)
+                        }
+                        HomeContent(upcoming: 3)
+                            .frame(maxWidth: .infinity, minHeight: screen, alignment: .top)
+                            .background {
+                                // Runs on past the end, so pulling up never shows the picture.
+                                UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous)
+                                    .fill(.white)
+                                    .padding(.bottom, -1000)
+                            }
+                    }
+                }
                 .scrollIndicators(.hidden)
                 .modifier(AutoScroll(distance: 380))
-                .background(.white)
+                .onScrollGeometryChange(for: CGFloat.self) { scroll in
+                    open > 0 ? min(1, max(0, (scroll.contentOffset.y + scroll.contentInsets.top) / open)) : 0
+                } action: { _, value in
+                    closed = value
+                }
                 .clipShape(.rect(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
                 .padding(.top, 11)
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .bottom) { BottomBar() }
                 .environment(\.colorScheme, .light)
                 .background(alignment: .top) {
-                    HeaderBackground().frame(height: 200).ignoresSafeArea(edges: .top)
-                }
-                .navigationTitle("Front Row")
-                .toolbarTitleDisplayMode(.inline)
-                .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Logo() }
-                        .sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .title) { Color.clear.frame(width: 1, height: 1) }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: "My events on Front Row") {
-                            Image(systemName: "square.and.arrow.up").foregroundStyle(.white)
+                    ZStack(alignment: .top) {
+                        HeaderBackground().frame(height: 200)
+                        if takesOver {
+                            TakeoverPicture(show: next)
+                                .frame(height: sheetTop + open + 34)
+                                .opacity(1 - closed)
                         }
-                        .buttonStyle(.glassProminent)
-                        .tint(Color(red: 0.23, green: 0.36, blue: 0.64))
-                        .accessibilityLabel("Share")
                     }
+                    .ignoresSafeArea(edges: .top)
                 }
+            }
+            .navigationTitle("Front Row")
+            .toolbarTitleDisplayMode(.inline)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { Logo() }
+                    .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .title) { Color.clear.frame(width: 1, height: 1) }
+                ToolbarItem(placement: .topBarTrailing) {
+                    ShareLink(item: "My events on Front Row") {
+                        Image(systemName: "square.and.arrow.up").foregroundStyle(.white)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(Color(red: 0.23, green: 0.36, blue: 0.64))
+                    .accessibilityLabel("Share")
+                }
+            }
         }
         // White clock and battery over the blue.
         .preferredColorScheme(.dark)
+    }
+}
+
+/// The next event's picture, darkened behind the logo and behind the words.
+struct TakeoverPicture: View {
+    let show: Show
+
+    var body: some View {
+        Color.black
+            .overlay {
+                Image(uiImage: UIImage(named: show.art + ".jpg")!).resizable().scaledToFill()
+            }
+            .overlay {
+                LinearGradient(stops: [
+                    .init(color: .black.opacity(0.55), location: 0),
+                    .init(color: .black.opacity(0.1), location: 0.42),
+                    .init(color: .black.opacity(0.2), location: 0.55),
+                    .init(color: .black.opacity(0.8), location: 0.9),
+                ], startPoint: .top, endPoint: .bottom)
+            }
+            .clipped()
+            .accessibilityHidden(true)
+    }
+}
+
+/// The words over the picture. Tapping anywhere in the open picture opens the event.
+struct NextEvent: View {
+    let show: Show
+
+    private var countdown: String {
+        switch show.daysLeft {
+        case 0: "Today"
+        case 1: "Tomorrow"
+        default: "In \(show.daysLeft) days"
+        }
+    }
+
+    var body: some View {
+        Button {} label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(countdown).font(.subheadline.weight(.semibold))
+                Text(show.title).font(.title.bold())
+                Text("\(show.date) at \(show.venue)").font(.subheadline).opacity(0.9)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 18)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
 
