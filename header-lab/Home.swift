@@ -32,15 +32,21 @@ struct Show: Identifiable, Hashable {
 
 let nextShow = Show(id: "next", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 2, 2027", art: "basketball")
 
-let seasons: [(title: String, shows: [Show])] = [
-    ("Recent", [
+struct Season: Identifiable {
+    let title: String
+    let shows: [Show]
+    var id: String { title }
+}
+
+let seasons = [
+    Season(title: "Recent", shows: [
         Show(id: "hamilton", title: "Hamilton", venue: "Hollywood Pantages", date: "December 12, 2026", art: "theater"),
         Show(id: "swift", title: "Taylor Swift", venue: "SoFi Stadium", date: "December 3, 2026", art: "concert"),
         Show(id: "bears", title: "Bears vs Packers", venue: "Soldier Field", date: "October 18, 2026", art: "football",
              teams: [Team(short: "GB", color: Color(red: 0.13, green: 0.30, blue: 0.23)),
                      Team(short: "CHI", color: Color(red: 0.05, green: 0.12, blue: 0.25))]),
     ]),
-    ("2025", [
+    Season(title: "2025", shows: [
         Show(id: "dodgers", title: "Dodgers vs Giants", venue: "Dodger Stadium", date: "September 19, 2025", art: "baseball",
              teams: [Team(short: "SF", color: Color(red: 0.80, green: 0.27, blue: 0.08)),
                      Team(short: "LAD", color: Color(red: 0.0, green: 0.35, blue: 0.61))]),
@@ -69,9 +75,9 @@ struct HomeContent: View {
             NextUpCard(show: nextShow)
                 .padding(.bottom, 32)
 
-            ForEach(seasons, id: \.title) { season in
+            ForEach(seasons) { season in
                 SectionHeader(title: season.title) {
-                    Text("^[\(season.shows.count) event](inflect: true)")
+                    Text(season.shows.count == 1 ? "1 event" : "\(season.shows.count) events")
                         .font(.subheadline)
                         .foregroundStyle(quiet)
                 }
