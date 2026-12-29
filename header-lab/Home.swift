@@ -3,6 +3,13 @@ import SwiftUI
 let ink = Color(red: 0.055, green: 0.102, blue: 0.169)
 let quiet = Color(red: 0.38, green: 0.42, blue: 0.48)
 
+extension Font {
+    /// Event titles and section headings are in Host Grotesk; everything smaller stays in the system font.
+    static func heading(_ size: CGFloat, relativeTo style: TextStyle) -> Font {
+        .custom("HostGrotesk-Bold", size: size, relativeTo: style)
+    }
+}
+
 // MARK: Sample events
 
 struct Team: Hashable {
@@ -19,12 +26,26 @@ struct Show: Identifiable, Hashable {
     /// Which part of the picture a wide ticket shows, from 0 (top) to 1 (bottom).
     var focus: CGFloat = 0.5
     var teams: [Team] = []
-    /// Days until the event. Only read for upcoming events.
-    var daysLeft = 0
+    /// Days until the event, or nil once it is over.
+    var daysLeft: Int?
+
+    var countdown: String? {
+        switch daysLeft {
+        case nil: nil
+        case 0: "Today"
+        case 1: "Tomorrow"
+        case let days?: "In \(days) days"
+        }
+    }
 }
 
-let nextShow = Show(id: "next", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 2, 2027", art: "basketball", daysLeft: 4)
-let laterShow = Show(id: "later", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 21, 2027", art: "basketball", daysLeft: 23)
+let nextShow = Show(id: "next", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 2, 2027", art: "basketball", focus: 0.45,
+                    teams: [Team(short: "BOS", color: Color(red: 0.0, green: 0.42, blue: 0.24)),
+                            Team(short: "LAL", color: Color(red: 0.33, green: 0.15, blue: 0.51))], daysLeft: 4)
+let otherUpcoming = [
+    Show(id: "lionking", title: "The Lion King", venue: "Hollywood Pantages", date: "January 23, 2027", art: "theater2", daysLeft: 25),
+    Show(id: "eilish", title: "Billie Eilish", venue: "Kia Forum", date: "March 12, 2027", art: "concert", focus: 0.45, daysLeft: 73),
+]
 
 struct Season: Identifiable {
     let title: String
@@ -51,35 +72,36 @@ let seasons = [
 
 // MARK: Page
 
-/// Everything on the white sheet: completed events, and one small way to the upcoming ones.
+/// Which events the list shows.
+enum Showing: String, CaseIterable, Identifiable {
+    case completed = "Completed"
+    case upcoming = "Upcoming"
+    var id: Self { self }
+}
+
+/// Everything on the white sheet: completed events, or the upcoming ones when the filter asks for them.
 struct HomeContent: View {
-    let upcoming: Int
+    /// Soonest first.
+    let upcoming: [Show]
+    @State var showing: Showing = arg("state") == "upcoming" ? .upcoming : .completed
+
+    private var sections: [Season] {
+        showing == .completed ? seasons : [Season(title: "Upcoming", shows: upcoming)]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SearchRow()
+            SearchRow(showing: $showing.animation(.snappy))
                 .padding(.bottom, 20)
 
-            ForEach(seasons) { season in
-                SectionHeader(title: season.title) {
-                    if season.id == seasons.first?.id && upcoming > 0 {
-                        Button {} label: {
-                            HStack(spacing: 4) {
-                                Text("\(upcoming) upcoming")
-                                Image(systemName: "chevron.right").imageScale(.small)
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(navy)
-                        }
-                        .buttonStyle(.plain)
-                    } else {
-                        Text(season.shows.count == 1 ? "1 event" : "\(season.shows.count) events")
-                            .font(.subheadline)
-                            .foregroundStyle(quiet)
-                    }
+            ForEach(sections) { section in
+                SectionHeader(title: section.title) {
+                    Text(section.shows.count == 1 ? "1 event" : "\(section.shows.count) events")
+                        .font(.subheadline)
+                        .foregroundStyle(quiet)
                 }
                 VStack(spacing: 10) {
-                    ForEach(season.shows) { TicketCard(show: $0) }
+                    ForEach(section.shows) { TicketCard(show: $0) }
                 }
                 .padding(.bottom, 26)
             }
@@ -98,7 +120,7 @@ struct SectionHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
             Text(title)
-                .font(.title2.bold())
+                .font(.heading(23, relativeTo: .title2))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             trailing
@@ -109,9 +131,10 @@ struct SectionHeader<Trailing: View>: View {
 }
 
 struct SearchRow: View {
-    @State private var query = ""
-    @State private var type = "All types"
-    @State private var year = "All years"
+    @Binding var showing: Showing
+    @State var query = ""
+    @State var type = "All types"
+    @State var year = "All years"
     private let fill = Color(red: 0.945, green: 0.953, blue: 0.965)
 
     var body: some View {
@@ -126,6 +149,10 @@ struct SearchRow: View {
             .background(fill, in: .capsule)
 
             Menu {
+                Picker("Show", selection: $showing) {
+                    ForEach(Showing.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.inline)
                 Picker("Type", selection: $type) {
                     ForEach(["All types", "Sports", "Concerts", "Theater", "Comedy"], id: \.self) { Text($0) }
                 }
@@ -137,11 +164,13 @@ struct SearchRow: View {
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(ink)
+                    // Navy while the list is filtered.
+                    .foregroundStyle(showing == .completed ? ink : .white)
                     .frame(width: 44, height: 44)
-                    .background(fill, in: .circle)
+                    .background(showing == .completed ? fill : navy, in: .circle)
             }
             .accessibilityLabel("Filter")
+            .accessibilityValue(showing.rawValue)
         }
     }
 }
@@ -195,12 +224,13 @@ struct TicketCard: View {
                 LinearGradient(stops: [
                     .init(color: .black.opacity(0.78), location: 0),
                     .init(color: .black.opacity(0.5), location: 0.42),
-                    .init(color: .black.opacity(0), location: 0.78),
+                    .init(color: .black.opacity(show.daysLeft == nil ? 0 : 0.25), location: 0.78),
+                    .init(color: .black.opacity(show.daysLeft == nil ? 0 : 0.5), location: 1),
                 ], startPoint: .leading, endPoint: .trailing)
             }
             .overlay(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(show.title).font(.title3.bold())
+                    Text(show.title).font(.heading(21, relativeTo: .title3))
                     Text(show.venue).font(.footnote.weight(.medium))
                     Text(show.date).font(.footnote.weight(.medium)).opacity(0.85)
                 }
@@ -209,6 +239,15 @@ struct TicketCard: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 14)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if let countdown = show.countdown {
+                    Text(countdown)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.trailing, 20)
+                        .padding(.bottom, 14)
+                }
             }
             .overlay(alignment: .topTrailing) {
                 TeamMarks(teams: show.teams).padding(.top, 14).padding(.trailing, 18)

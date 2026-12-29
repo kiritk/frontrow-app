@@ -11,5 +11,5 @@
 <key>LSRequiresIPhoneOS</key><true/>
 <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
 <key>UILaunchScreen</key><dict/>
-<key>UIAppFonts</key><array><string>Belgrano-Regular.ttf</string></array>
+<key>UIAppFonts</key><array><string>Belgrano-Regular.ttf</string><string>HostGrotesk-Bold.ttf</string></array>
 </dict></plist>

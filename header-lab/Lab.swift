@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Throwaway comparison app for the Home header. Every bar, button and menu is a system component.
 
@@ -11,8 +12,26 @@ func arg(_ name: String) -> String? {
 
 @main struct LabApp: App {
     var body: some Scene {
-        WindowGroup { HomeShell() }
+        WindowGroup { HomeShell().task { await openFilter() } }
     }
+}
+
+/// For the screenshot of the open filter: presses the real menu button.
+@MainActor func openFilter() async {
+    guard arg("state") == "menu" else { return }
+    try? await Task.sleep(for: .seconds(2))
+    var found: [String] = []
+    func search(_ view: UIView) -> UIButton? {
+        if let control = view as? UIControl { found.append("\(type(of: control)) menu=\(control.isContextMenuInteractionEnabled) \(control.convert(control.bounds, to: nil))") }
+        if let button = view as? UIButton, button.isContextMenuInteractionEnabled || button.menu != nil { return button }
+        for child in view.subviews { if let hit = search(child) { return hit } }
+        return nil
+    }
+    let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+    let button = windows.lazy.compactMap { search($0) }.first
+    button?.performPrimaryAction()
+    let note = "pressed: \(button != nil)\n" + found.joined(separator: "\n")
+    try? note.write(to: .documentsDirectory.appending(path: "menu.txt"), atomically: true, encoding: .utf8)
 }
 
 /// The ticket and the name, in Belgrano.
@@ -75,27 +94,28 @@ struct AutoScroll: ViewModifier {
 /// Home: the system navigation bar over the blue, and a white sheet that holds the completed events.
 /// When the next event is less than 14 days away, its picture takes over the top 35% of the screen.
 struct HomeShell: View {
-    private let next = arg("variant") == "plain" ? laterShow : nextShow
+    private let upcoming = arg("variant") == "plain" ? otherUpcoming : [nextShow] + otherUpcoming
     /// 0 with the picture fully open, 1 once the sheet has slid up to the navigation bar.
     @State private var closed: CGFloat = 0
 
-    private var takesOver: Bool { next.daysLeft < 14 }
+    /// The soonest event, when it is close enough to take over the top.
+    private var next: Show? { upcoming.first { ($0.daysLeft ?? .max) < 14 } }
 
     var body: some View {
         NavigationStack {
             GeometryReader { page in
                 let screen = page.size.height + page.safeAreaInsets.top + page.safeAreaInsets.bottom
                 let sheetTop = page.safeAreaInsets.top + 11
-                let open: CGFloat = takesOver ? max(140, screen * 0.35 - sheetTop) : 0
+                let open: CGFloat = next != nil ? max(140, screen * 0.35 - sheetTop) : 0
 
                 ScrollView {
                     VStack(spacing: 0) {
-                        if takesOver {
+                        if let next {
                             NextEvent(show: next)
                                 .frame(height: open, alignment: .bottom)
                                 .opacity(1 - closed * 1.6)
                         }
-                        HomeContent(upcoming: 3)
+                        HomeContent(upcoming: upcoming)
                             .frame(maxWidth: .infinity, minHeight: screen, alignment: .top)
                             .background {
                                 // Runs on past the end, so pulling up never shows the picture.
@@ -120,7 +140,7 @@ struct HomeShell: View {
                 .background(alignment: .top) {
                     ZStack(alignment: .top) {
                         HeaderBackground().frame(height: 200)
-                        if takesOver {
+                        if let next {
                             TakeoverPicture(show: next)
                                 .frame(height: sheetTop + open + 34)
                                 .opacity(1 - closed)
@@ -177,19 +197,11 @@ struct TakeoverPicture: View {
 struct NextEvent: View {
     let show: Show
 
-    private var countdown: String {
-        switch show.daysLeft {
-        case 0: "Today"
-        case 1: "Tomorrow"
-        default: "In \(show.daysLeft) days"
-        }
-    }
-
     var body: some View {
         Button {} label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(countdown).font(.subheadline.weight(.semibold))
-                Text(show.title).font(.title.bold())
+                Text(show.countdown ?? "").font(.subheadline.weight(.semibold))
+                Text(show.title).font(.heading(30, relativeTo: .title))
                 Text("\(show.date) at \(show.venue)").font(.subheadline).opacity(0.9)
             }
             .lineLimit(1)
