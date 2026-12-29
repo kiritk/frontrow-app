@@ -60,8 +60,16 @@ struct HeaderBackground: View {
 struct Blank: View {
     var body: some View {
         VStack(spacing: 14) {
-            ForEach(0..<9, id: \.self) { _ in
+            ForEach(0..<9, id: \.self) { index in
                 RoundedRectangle(cornerRadius: 20).fill(.black.opacity(0.07)).frame(height: 160)
+                    .overlay {
+                        // Pictures only to check how the glass bar reads over them.
+                        if arg("variant") == "pictures" {
+                            Image(uiImage: UIImage(named: index % 2 == 0 ? "baseball.jpg" : "concert.jpg")!)
+                                .resizable().scaledToFill()
+                        }
+                    }
+                    .clipShape(.rect(cornerRadius: 20))
             }
         }
         .padding(.horizontal, 16)
@@ -96,7 +104,7 @@ struct HomeShell: View {
                 .modifier(AutoScroll(distance: 230))
                 .background(.white)
                 .clipShape(.rect(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
-                .padding(.top, 14)
+                .padding(.top, 18)
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .bottom) { BottomBar() }
                 .environment(\.colorScheme, .light)
@@ -111,7 +119,12 @@ struct HomeShell: View {
                         .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .title) { Color.clear.frame(width: 1, height: 1) }
                     ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: "My events on Front Row").tint(.white)
+                        ShareLink(item: "My events on Front Row") {
+                            Image(systemName: "square.and.arrow.up").foregroundStyle(.white)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Color(red: 0.23, green: 0.36, blue: 0.64))
+                        .accessibilityLabel("Share")
                     }
                 }
         }
@@ -145,6 +158,9 @@ struct BottomBar: View {
             }
             .padding(4)
             .glassEffect(.clear, in: .capsule)
+            // Clear glass has no edge of its own over white.
+            .overlay { Capsule().strokeBorder(navy.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: navy.opacity(0.14), radius: 16, y: 6)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isTabBar)
 
