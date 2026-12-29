@@ -19,9 +19,8 @@ func arg(_ name: String) -> String? {
 struct Logo: View {
     var body: some View {
         HStack(spacing: 8) {
-            Image(uiImage: UIImage(named: "ticket.png")!)
-                .resizable().scaledToFit().frame(width: 32)
-                .accessibilityHidden(true)
+            // The ticket goes here once its artwork is cleared for the app.
+            Color.clear.frame(width: 32, height: 28)
             Text("Front Row")
                 .font(.custom("Belgrano-Regular", size: 26, relativeTo: .title))
                 .foregroundStyle(.white)
@@ -56,29 +55,6 @@ struct HeaderBackground: View {
     }
 }
 
-/// Neutral stand-ins, so only the header is being judged.
-struct Blank: View {
-    var body: some View {
-        VStack(spacing: 14) {
-            ForEach(0..<9, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 20).fill(.black.opacity(0.07)).frame(height: 160)
-                    .overlay {
-                        // Pictures only to check how the glass bar reads over them.
-                        if arg("variant") == "pictures" {
-                            Image(uiImage: UIImage(named: index % 2 == 0 ? "baseball.jpg" : "concert.jpg")!)
-                                .resizable().scaledToFill()
-                        }
-                    }
-                    .clipShape(.rect(cornerRadius: 20))
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 20)
-        .padding(.bottom, 110)
-        .accessibilityHidden(true)
-    }
-}
-
 /// Scrolls by itself when asked, for screenshots and recordings.
 struct AutoScroll: ViewModifier {
     @State private var position = ScrollPosition(edge: .top)
@@ -100,11 +76,12 @@ struct AutoScroll: ViewModifier {
 struct HomeShell: View {
     var body: some View {
         NavigationStack {
-            ScrollView { Blank() }
-                .modifier(AutoScroll(distance: 230))
+            ScrollView { HomeContent(compact: arg("variant") == "list") }
+                .scrollIndicators(.hidden)
+                .modifier(AutoScroll(distance: 420))
                 .background(.white)
                 .clipShape(.rect(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
-                .padding(.top, 18)
+                .padding(.top, 11)
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .bottom) { BottomBar() }
                 .environment(\.colorScheme, .light)

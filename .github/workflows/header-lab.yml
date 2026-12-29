@@ -9,8 +9,7 @@ jobs:
     # One Mac only: when a second one is cancelled, GitHub emails that the run was not successful.
     runs-on: macos-26
     timeout-minutes: 25
-    # Results are read from the log, so a busy or failed Mac shouldn't email the owner.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
-      - run: header-lab/shoot.sh
+      # Results are read from the log, so a build error shouldn't email the owner.
+      - run: header-lab/shoot.sh || echo "LAB FAILED"

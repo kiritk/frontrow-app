@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 id=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name == "iPhone 17")] | last | .udid // empty')
 xcrun simctl bootstatus "$id" -b > /dev/null
 app=build/HeaderLab.app; mkdir -p $app
-xcrun --sdk iphonesimulator swiftc -parse-as-library -O -target arm64-apple-ios26.0-simulator Lab.swift -o $app/HeaderLab
+xcrun --sdk iphonesimulator swiftc -parse-as-library -O -target arm64-apple-ios26.0-simulator Lab.swift Home.swift -o $app/HeaderLab
 cp Info.plist res/* $app/
 codesign -s - --force $app
 xcrun simctl install "$id" $app
@@ -13,7 +13,7 @@ xcrun simctl status_bar "$id" override --time 9:41 --batteryState discharging --
 b=app.frontrow.headerlab
 emit() { echo "::group::$1"; base64 -i "$2" | fold -w 60000 | while read -r l; do echo "FILE $1 $l"; done; echo "::endgroup::"; }
 xcrun simctl launch "$id" $b > /dev/null; sleep 12
-for v in home pictures; do
+for v in tickets list; do
   for s in top scrolled; do
     xcrun simctl launch --terminate-running-process "$id" $b -variant $v -state $s > /dev/null; sleep 7
     xcrun simctl io "$id" screenshot --type=png shot.png 2> /dev/null
