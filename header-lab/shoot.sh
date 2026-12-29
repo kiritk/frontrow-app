@@ -13,7 +13,7 @@ xcrun simctl status_bar "$id" override --time 9:41 --batteryState discharging --
 b=app.frontrow.headerlab
 emit() { echo "::group::$1"; base64 -i "$2" | fold -w 60000 | while read -r l; do echo "FILE $1 $l"; done; echo "::endgroup::"; }
 xcrun simctl launch "$id" $b > /dev/null; sleep 12
-for v in all shareonly; do
+for v in home; do
   for s in top scrolled; do
     xcrun simctl launch --terminate-running-process "$id" $b -variant $v -state $s > /dev/null; sleep 7
     xcrun simctl io "$id" screenshot --type=png shot.png 2> /dev/null

@@ -2,7 +2,6 @@ import SwiftUI
 
 // Throwaway comparison app for the Home header. Every bar, button and menu is a system component.
 
-let paper = Color(red: 0.957, green: 0.949, blue: 0.929)
 let navy = Color(red: 0.118, green: 0.227, blue: 0.373)
 let args = ProcessInfo.processInfo.arguments
 func arg(_ name: String) -> String? {
@@ -12,51 +11,48 @@ func arg(_ name: String) -> String? {
 
 @main struct LabApp: App {
     var body: some Scene {
-        WindowGroup {
-            LogoHeader(shareOnly: arg("variant") == "shareonly")
-        }
+        WindowGroup { HomeShell() }
     }
 }
 
-struct Wordmark: View {
-    var size: CGFloat = 34
+/// The ticket and the name, in Belgrano.
+struct Logo: View {
     var body: some View {
-        Text("Front Row")
-            .font(.custom("InstrumentSerif-Italic", size: size, relativeTo: .largeTitle))
-            .fixedSize()
-            .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 8) {
+            Image(uiImage: UIImage(named: "ticket.png")!)
+                .resizable().scaledToFit().frame(width: 32)
+                .accessibilityHidden(true)
+            Text("Front Row")
+                .font(.custom("Belgrano-Regular", size: 26, relativeTo: .title))
+                .foregroundStyle(.white)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
-struct FilterMenu: View {
-    @State private var type = "All types"
-    @State private var year = "All years"
+/// Blue light from the lower left, with a fine film grain.
+struct HeaderBackground: View {
     var body: some View {
-        Menu("Filter", systemImage: "line.3.horizontal.decrease") {
-            Picker("Type", selection: $type) {
-                ForEach(["All types", "Sports", "Concerts", "Theater", "Comedy"], id: \.self) { Text($0) }
-            }.pickerStyle(.menu)
-            Picker("Year", selection: $year) {
-                ForEach(["All years", "2026", "2025", "2024"], id: \.self) { Text($0) }
-            }.pickerStyle(.menu)
+        MeshGradient(width: 3, height: 3, points: [
+            [0, 0], [0.5, 0], [1, 0],
+            [0, 0.5], [0.45, 0.5], [1, 0.5],
+            [0, 1], [0.5, 1], [1, 1],
+        ], colors: [
+            rgb(40, 78, 148), rgb(17, 47, 119), rgb(18, 50, 125),
+            rgb(58, 101, 173), rgb(29, 66, 138), rgb(19, 55, 133),
+            rgb(82, 130, 203), rgb(41, 88, 160), rgb(20, 62, 142),
+        ])
+        .overlay {
+            Image(uiImage: UIImage(cgImage: UIImage(named: "grain.png")!.cgImage!, scale: 3, orientation: .up))
+                .resizable(resizingMode: .tile)
         }
+        .accessibilityHidden(true)
     }
-}
 
-/// Search and filter share one glass capsule. Share gets its own at the far right.
-struct Actions: ToolbarContent {
-    var shareOnly = false
-    var body: some ToolbarContent {
-        if !shareOnly {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Search", systemImage: "magnifyingglass") {}
-                FilterMenu()
-            }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            ShareLink(item: "My events on Front Row")
-        }
+    private func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color {
+        Color(red: r / 255, green: g / 255, blue: b / 255)
     }
 }
 
@@ -69,8 +65,8 @@ struct Blank: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 12)
-        .padding(.bottom, 60)
+        .padding(.top, 20)
+        .padding(.bottom, 110)
         .accessibilityHidden(true)
     }
 }
@@ -92,23 +88,79 @@ struct AutoScroll: ViewModifier {
     }
 }
 
-// The logo sits in the system bar, level with the buttons.
-struct LogoHeader: View {
-    var shareOnly = false
+/// Home: the system navigation bar over the blue, and a white sheet that holds the events.
+struct HomeShell: View {
     var body: some View {
         NavigationStack {
             ScrollView { Blank() }
                 .modifier(AutoScroll(distance: 230))
-                .background(paper)
+                .background(.white)
+                .clipShape(.rect(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
+                .padding(.top, 14)
+                .ignoresSafeArea(edges: .bottom)
+                .overlay(alignment: .bottom) { BottomBar() }
+                .environment(\.colorScheme, .light)
+                .background(alignment: .top) {
+                    HeaderBackground().frame(height: 200).ignoresSafeArea(edges: .top)
+                }
                 .navigationTitle("Front Row")
                 .toolbarTitleDisplayMode(.inline)
+                .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Wordmark().foregroundStyle(navy) }
+                    ToolbarItem(placement: .topBarLeading) { Logo() }
                         .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .title) { Color.clear.frame(width: 1, height: 1) }
-                    Actions(shareOnly: shareOnly)
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ShareLink(item: "My events on Front Row").tint(.white)
+                    }
                 }
         }
-        .tint(navy)
+        // White clock and battery over the blue.
+        .preferredColorScheme(.dark)
+    }
+}
+
+/// Four icons on clear glass, with the add button on its own at the right.
+struct BottomBar: View {
+    @State private var selection = 0
+    private let tabs = [("Events", "ticket.fill"), ("Map", "map.fill"),
+                        ("Stats", "chart.bar.fill"), ("Profile", "person.fill")]
+
+    var body: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 0) {
+                ForEach(tabs.indices, id: \.self) { index in
+                    Button { selection = index } label: {
+                        Image(systemName: tabs[index].1)
+                            .font(.system(size: 21, weight: .medium))
+                            .foregroundStyle(navy.opacity(selection == index ? 1 : 0.6))
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .background { if selection == index { Capsule().fill(navy.opacity(0.12)) } }
+                            .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tabs[index].0)
+                    .accessibilityAddTraits(selection == index ? .isSelected : [])
+                }
+            }
+            .padding(4)
+            .glassEffect(.clear, in: .capsule)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isTabBar)
+
+            Button {} label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 62, height: 62)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.tint(navy).interactive(), in: .circle)
+            .accessibilityLabel("Add event")
+        }
+        .frame(maxWidth: 420)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 4)
     }
 }
