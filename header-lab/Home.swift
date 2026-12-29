@@ -134,7 +134,7 @@ struct SearchRow: View {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(ink)
-                    .frame(width: 46, height: 44)
+                    .frame(width: 44, height: 44)
                     .background(fill, in: .circle)
             }
             .accessibilityLabel("Filter")
