@@ -74,19 +74,19 @@ let seasons = [
 
 /// Which events the list shows.
 enum Showing: String, CaseIterable, Identifiable {
-    case completed = "Completed"
+    case attended = "Attended"
     case upcoming = "Upcoming"
     var id: Self { self }
 }
 
-/// Everything on the white sheet: completed events, or the upcoming ones when the filter asks for them.
+/// Everything on the white sheet: attended events, or the upcoming ones when the filter asks for them.
 struct HomeContent: View {
     /// Soonest first.
     let upcoming: [Show]
-    @State var showing: Showing = arg("state") == "upcoming" ? .upcoming : .completed
+    @State var showing: Showing = arg("state") == "upcoming" ? .upcoming : .attended
 
     private var sections: [Season] {
-        showing == .completed ? seasons : [Season(title: "Upcoming", shows: upcoming)]
+        showing == .attended ? seasons : [Season(title: "Upcoming", shows: upcoming)]
     }
 
     var body: some View {
@@ -96,9 +96,11 @@ struct HomeContent: View {
 
             ForEach(sections) { section in
                 SectionHeader(title: section.title) {
-                    Text(section.shows.count == 1 ? "1 event" : "\(section.shows.count) events")
-                        .font(.subheadline)
-                        .foregroundStyle(quiet)
+                    if section.title != "Recent" {
+                        Text(section.shows.count == 1 ? "1 event" : "\(section.shows.count) events")
+                            .font(.subheadline)
+                            .foregroundStyle(quiet)
+                    }
                 }
                 VStack(spacing: 10) {
                     ForEach(section.shows) { TicketCard(show: $0) }
@@ -165,9 +167,9 @@ struct SearchRow: View {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 18, weight: .medium))
                     // Navy while the list is filtered.
-                    .foregroundStyle(showing == .completed ? ink : .white)
+                    .foregroundStyle(showing == .attended ? ink : .white)
                     .frame(width: 44, height: 44)
-                    .background(showing == .completed ? fill : navy, in: .circle)
+                    .background(showing == .attended ? fill : navy, in: .circle)
             }
             .accessibilityLabel("Filter")
             .accessibilityValue(showing.rawValue)

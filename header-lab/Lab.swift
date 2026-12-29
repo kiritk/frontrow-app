@@ -10,10 +10,32 @@ func arg(_ name: String) -> String? {
     return args[i + 1]
 }
 
-@main struct LabApp: App {
-    var body: some Scene {
-        WindowGroup { HomeShell().task { await openFilter() } }
+/// Starts through UIKit so the clock can be white over the header while menus and sheets stay light.
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
     }
+}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = HomeController(rootView: AnyView(HomeShell().task { await openFilter() }))
+        window.makeKeyAndVisible()
+        self.window = window
+    }
+}
+
+final class HomeController: UIHostingController<AnyView> {
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var childForStatusBarStyle: UIViewController? { nil }
 }
 
 /// For the screenshot of the open filter: presses the real menu button.
@@ -58,9 +80,9 @@ struct HeaderBackground: View {
             [0, 0.5], [0.45, 0.5], [1, 0.5],
             [0, 1], [0.5, 1], [1, 1],
         ], colors: [
-            rgb(40, 78, 148), rgb(17, 47, 119), rgb(18, 50, 125),
-            rgb(58, 101, 173), rgb(29, 66, 138), rgb(19, 55, 133),
-            rgb(82, 130, 203), rgb(41, 88, 160), rgb(20, 62, 142),
+            rgb(20, 42, 82), rgb(9, 24, 56), rgb(8, 23, 54),
+            rgb(29, 56, 101), rgb(14, 34, 73), rgb(10, 27, 62),
+            rgb(42, 74, 124), rgb(21, 47, 91), rgb(12, 32, 72),
         ])
         .overlay {
             Image(uiImage: UIImage(cgImage: UIImage(named: "grain.png")!.cgImage!, scale: 3, orientation: .up))
@@ -91,7 +113,7 @@ struct AutoScroll: ViewModifier {
     }
 }
 
-/// Home: the system navigation bar over the blue, and a white sheet that holds the completed events.
+/// Home: the system navigation bar over the blue, and a white sheet that holds the attended events.
 /// When the next event is less than 14 days away, its picture takes over the top 35% of the screen.
 struct HomeShell: View {
     private let upcoming = arg("variant") == "plain" ? otherUpcoming : [nextShow] + otherUpcoming
@@ -152,22 +174,20 @@ struct HomeShell: View {
             .navigationTitle("Front Row")
             .toolbarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Logo() }
                     .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .title) { Color.clear.frame(width: 1, height: 1) }
                 ToolbarItem(placement: .topBarTrailing) {
+                    // The bar puts its own Liquid Glass behind the button.
                     ShareLink(item: "My events on Front Row") {
                         Image(systemName: "square.and.arrow.up").foregroundStyle(.white)
                     }
-                    .buttonStyle(.glassProminent)
-                    .tint(Color(red: 0.23, green: 0.36, blue: 0.64))
                     .accessibilityLabel("Share")
                 }
             }
         }
-        // White clock and battery over the blue.
-        .preferredColorScheme(.dark)
     }
 }
 
