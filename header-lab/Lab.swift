@@ -146,7 +146,7 @@ struct BottomBar: View {
                     Button { selection = index } label: {
                         Image(systemName: tabs[index].1)
                             .font(.system(size: 21, weight: .medium))
-                            .foregroundStyle(navy.opacity(selection == index ? 1 : 0.6))
+                            .foregroundStyle(Color(red: 0.059, green: 0.137, blue: 0.251).opacity(selection == index ? 1 : 0.8))
                             .frame(maxWidth: .infinity, minHeight: 54)
                             .background { if selection == index { Capsule().fill(navy.opacity(0.12)) } }
                             .contentShape(.capsule)
@@ -157,6 +157,8 @@ struct BottomBar: View {
                 }
             }
             .padding(4)
+            // Clear glass doesn't adapt to dark pictures, so a thin white layer keeps the icons readable.
+            .background(.white.opacity(0.5), in: .capsule)
             .glassEffect(.clear, in: .capsule)
             // Clear glass has no edge of its own over white.
             .overlay { Capsule().strokeBorder(navy.opacity(0.1), lineWidth: 0.5) }
