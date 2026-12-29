@@ -16,21 +16,12 @@ struct Show: Identifiable, Hashable {
     let venue: String
     let date: String
     let art: String
-    var focus: Focus = .middle
+    /// Which part of the picture a wide ticket shows, from 0 (top) to 1 (bottom).
+    var focus: CGFloat = 0.5
     var teams: [Team] = []
-
-    enum Focus { case top, middle, bottom }
-
-    var alignment: Alignment {
-        switch focus {
-        case .top: .top
-        case .middle: .center
-        case .bottom: .bottom
-        }
-    }
 }
 
-let nextShow = Show(id: "next", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 2, 2027", art: "basketball")
+let nextShow = Show(id: "next", title: "Lakers vs Celtics", venue: "Crypto.com Arena", date: "January 2, 2027", art: "basketball", focus: 0.45)
 
 struct Season: Identifiable {
     let title: String
@@ -40,18 +31,18 @@ struct Season: Identifiable {
 
 let seasons = [
     Season(title: "Recent", shows: [
-        Show(id: "hamilton", title: "Hamilton", venue: "Hollywood Pantages", date: "December 12, 2026", art: "theater"),
-        Show(id: "swift", title: "Taylor Swift", venue: "SoFi Stadium", date: "December 3, 2026", art: "concert"),
-        Show(id: "bears", title: "Bears vs Packers", venue: "Soldier Field", date: "October 18, 2026", art: "football",
+        Show(id: "hamilton", title: "Hamilton", venue: "Hollywood Pantages", date: "December 12, 2026", art: "theater", focus: 0.62),
+        Show(id: "swift", title: "Taylor Swift", venue: "SoFi Stadium", date: "December 3, 2026", art: "concert", focus: 0.45),
+        Show(id: "bears", title: "Bears vs Packers", venue: "Soldier Field", date: "October 18, 2026", art: "football", focus: 0.9,
              teams: [Team(short: "GB", color: Color(red: 0.13, green: 0.30, blue: 0.23)),
                      Team(short: "CHI", color: Color(red: 0.05, green: 0.12, blue: 0.25))]),
     ]),
     Season(title: "2025", shows: [
-        Show(id: "dodgers", title: "Dodgers vs Giants", venue: "Dodger Stadium", date: "September 19, 2025", art: "baseball",
+        Show(id: "dodgers", title: "Dodgers vs Giants", venue: "Dodger Stadium", date: "September 19, 2025", art: "baseball", focus: 0.6,
              teams: [Team(short: "SF", color: Color(red: 0.80, green: 0.27, blue: 0.08)),
                      Team(short: "LAD", color: Color(red: 0.0, green: 0.35, blue: 0.61))]),
-        Show(id: "open", title: "US Open", venue: "Arthur Ashe Stadium", date: "September 6, 2025", art: "tennis"),
-        Show(id: "cellar", title: "Stand-up Night", venue: "Comedy Cellar", date: "May 8, 2025", art: "comedy"),
+        Show(id: "open", title: "US Open", venue: "Arthur Ashe Stadium", date: "September 6, 2025", art: "tennis", focus: 0.82),
+        Show(id: "cellar", title: "Stand-up Night", venue: "Comedy Cellar", date: "May 8, 2025", art: "comedy", focus: 0.35),
     ]),
 ]
 
@@ -59,12 +50,10 @@ let seasons = [
 
 /// Everything on the white sheet.
 struct HomeContent: View {
-    let compact: Bool
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SearchRow()
-                .padding(.bottom, 26)
+                .padding(.bottom, 20)
 
             SectionHeader(title: "Upcoming", count: 3) {
                 Button("View all") {}
@@ -72,8 +61,8 @@ struct HomeContent: View {
                     .foregroundStyle(navy)
                     .buttonStyle(.plain)
             }
-            NextUpCard(show: nextShow)
-                .padding(.bottom, 32)
+            TicketCard(show: nextShow, daysLeft: 4)
+                .padding(.bottom, 24)
 
             ForEach(seasons) { season in
                 SectionHeader(title: season.title) {
@@ -81,23 +70,14 @@ struct HomeContent: View {
                         .font(.subheadline)
                         .foregroundStyle(quiet)
                 }
-                if compact {
-                    VStack(spacing: 0) {
-                        ForEach(season.shows) { show in
-                            ShowRow(show: show, isLast: show == season.shows.last)
-                        }
-                    }
-                    .padding(.bottom, 24)
-                } else {
-                    VStack(spacing: 12) {
-                        ForEach(season.shows) { TicketCard(show: $0) }
-                    }
-                    .padding(.bottom, 32)
+                VStack(spacing: 10) {
+                    ForEach(season.shows) { TicketCard(show: $0) }
                 }
+                .padding(.bottom, 26)
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 18)
+        .padding(.top, 16)
         .padding(.bottom, 100)
         .foregroundStyle(ink)
     }
@@ -120,7 +100,7 @@ struct SectionHeader<Trailing: View>: View {
             trailing
         }
         .padding(.horizontal, 4)
-        .padding(.bottom, 12)
+        .padding(.bottom, 10)
     }
 }
 
@@ -138,7 +118,7 @@ struct SearchRow: View {
             }
             .foregroundStyle(quiet)
             .padding(.horizontal, 14)
-            .frame(height: 46)
+            .frame(height: 44)
             .background(fill, in: .capsule)
 
             Menu {
@@ -154,7 +134,7 @@ struct SearchRow: View {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(ink)
-                    .frame(width: 46, height: 46)
+                    .frame(width: 46, height: 44)
                     .background(fill, in: .circle)
             }
             .accessibilityLabel("Filter")
@@ -164,22 +144,19 @@ struct SearchRow: View {
 
 // MARK: Cards
 
-/// A ticket torn off along its right edge.
-struct TornTicket: Shape {
-    var corner: CGFloat = 20
-
+/// A wide paper ticket, perforated along both short sides.
+struct TicketShape: Shape {
     func path(in rect: CGRect) -> Path {
-        let body = UnevenRoundedRectangle(
-            topLeadingRadius: corner, bottomLeadingRadius: corner,
-            bottomTrailingRadius: 5, topTrailingRadius: 5, style: .continuous
-        ).path(in: rect)
-        let bite: CGFloat = 4
-        let count = max(1, Int((rect.height - 10) / 13))
+        let body = RoundedRectangle(cornerRadius: 6, style: .continuous).path(in: rect)
+        let bite: CGFloat = 3.5
+        let count = max(1, Int((rect.height - 8) / 11.5))
         let step = rect.height / CGFloat(count)
         var bites = Path()
         for index in 0..<count {
-            let y = rect.minY + step * (CGFloat(index) + 0.5)
-            bites.addEllipse(in: CGRect(x: rect.maxX - bite, y: y - bite, width: bite * 2, height: bite * 2))
+            let y = rect.minY + step * (CGFloat(index) + 0.5) - bite
+            for x in [rect.minX, rect.maxX] {
+                bites.addEllipse(in: CGRect(x: x - bite, y: y, width: bite * 2, height: bite * 2))
+            }
         }
         return body.subtracting(bites)
     }
@@ -189,117 +166,62 @@ struct Artwork: View {
     let show: Show
 
     var body: some View {
-        Color.clear
-            .overlay(alignment: show.alignment) {
-                Image(uiImage: UIImage(named: show.art + ".jpg")!)
-                    .resizable()
-                    .scaledToFill()
-            }
-            .clipped()
-            .accessibilityHidden(true)
+        GeometryReader { frame in
+            let height = max(frame.size.height, frame.size.width / 1.2)
+            Image(uiImage: UIImage(named: show.art + ".jpg")!)
+                .resizable()
+                .frame(width: frame.size.width, height: height)
+                .offset(y: -(height - frame.size.height) * show.focus)
+        }
+        .clipped()
+        .accessibilityHidden(true)
     }
 }
 
-/// The soonest event, with the days left.
-struct NextUpCard: View {
+/// One event as a wide, short picture ticket. The next event also counts down the days.
+struct TicketCard: View {
+    static let height: CGFloat = 122
     let show: Show
+    var daysLeft: Int?
 
     var body: some View {
         Artwork(show: show)
-            .frame(height: 236)
+            .frame(height: Self.height)
             .overlay {
+                // Darker behind the words, clear over the rest of the picture.
                 LinearGradient(stops: [
-                    .init(color: .black.opacity(0.0), location: 0.25),
-                    .init(color: .black.opacity(0.45), location: 0.6),
-                    .init(color: .black.opacity(0.82), location: 1),
-                ], startPoint: .top, endPoint: .bottom)
+                    .init(color: .black.opacity(0.78), location: 0),
+                    .init(color: .black.opacity(0.5), location: 0.42),
+                    .init(color: .black.opacity(daysLeft == nil ? 0 : 0.35), location: 0.78),
+                    .init(color: .black.opacity(daysLeft == nil ? 0 : 0.6), location: 1),
+                ], startPoint: .leading, endPoint: .trailing)
             }
             .overlay(alignment: .bottom) {
                 HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(show.title).font(.title2.bold())
-                        Text(show.venue).font(.subheadline)
-                        Text(show.date).font(.subheadline).opacity(0.8)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(show.title).font(.title3.bold())
+                        Text(show.venue).font(.footnote.weight(.medium))
+                        Text(show.date).font(.footnote.weight(.medium)).opacity(0.85)
                     }
+                    .lineLimit(1)
                     Spacer(minLength: 12)
-                    VStack(alignment: .trailing, spacing: -2) {
-                        Text("4").font(.system(size: 54, weight: .bold)).monospacedDigit()
-                        Text("days to go").font(.subheadline.weight(.medium))
+                    if let daysLeft {
+                        VStack(alignment: .trailing, spacing: -3) {
+                            Text("\(daysLeft)").font(.system(size: 44, weight: .bold)).monospacedDigit()
+                            Text(daysLeft == 1 ? "day to go" : "days to go").font(.footnote.weight(.semibold))
+                        }
+                        .accessibilityElement(children: .combine)
                     }
-                    .accessibilityElement(children: .combine)
                 }
-                .padding(.leading, 18)
-                .padding(.trailing, 22)
-                .padding(.bottom, 16)
                 .foregroundStyle(.white)
-            }
-            .clipShape(TornTicket(corner: 24))
-            .shadow(color: ink.opacity(0.22), radius: 14, y: 8)
-    }
-}
-
-/// Direction 1: every event is a wide picture ticket.
-struct TicketCard: View {
-    let show: Show
-
-    var body: some View {
-        Artwork(show: show)
-            .frame(height: 152)
-            .overlay {
-                LinearGradient(stops: [
-                    .init(color: .black.opacity(0.05), location: 0),
-                    .init(color: .black.opacity(0.15), location: 0.4),
-                    .init(color: .black.opacity(0.76), location: 1),
-                ], startPoint: .top, endPoint: .bottom)
-            }
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(show.title).font(.title3.bold())
-                    HStack(spacing: 0) {
-                        Text(show.venue)
-                        Spacer(minLength: 8)
-                        Text(show.date)
-                    }
-                    .font(.footnote.weight(.medium))
-                    .opacity(0.9)
-                }
-                .lineLimit(1)
-                .foregroundStyle(.white)
-                .padding(.leading, 16)
-                .padding(.trailing, 20)
+                .padding(.horizontal, 20)
                 .padding(.bottom, 14)
             }
             .overlay(alignment: .topTrailing) {
-                TeamMarks(teams: show.teams).padding(.top, 12).padding(.trailing, 18)
+                TeamMarks(teams: show.teams).padding(.top, 14).padding(.trailing, 18)
             }
-            .clipShape(TornTicket())
-            .shadow(color: ink.opacity(0.14), radius: 8, y: 4)
-    }
-}
-
-/// Direction 2: a tighter list with a picture beside each event.
-struct ShowRow: View {
-    let show: Show
-    let isLast: Bool
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Artwork(show: show)
-                .frame(width: 104, height: 78)
-                .clipShape(TornTicket(corner: 14))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(show.title).font(.headline)
-                Text(show.venue).font(.subheadline)
-                Text(show.date).font(.subheadline).foregroundStyle(quiet)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
-            TeamMarks(teams: show.teams)
-        }
-        .padding(.vertical, 11)
-        .overlay(alignment: .bottom) {
-            if !isLast { Divider().padding(.leading, 118) }
-        }
+            .clipShape(TicketShape())
+            .shadow(color: ink.opacity(0.18), radius: 7, y: 4)
     }
 }
 

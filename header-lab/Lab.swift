@@ -76,9 +76,9 @@ struct AutoScroll: ViewModifier {
 struct HomeShell: View {
     var body: some View {
         NavigationStack {
-            ScrollView { HomeContent(compact: arg("variant") == "list") }
+            ScrollView { HomeContent() }
                 .scrollIndicators(.hidden)
-                .modifier(AutoScroll(distance: 420))
+                .modifier(AutoScroll(distance: 380))
                 .background(.white)
                 .clipShape(.rect(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
                 .padding(.top, 11)
