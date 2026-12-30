@@ -76,6 +76,16 @@ let seasons = [
     ]),
 ]
 
+/// Long names, to check the ticket layout.
+let longNames = [Season(title: "Recent", shows: [
+    Show(id: "l1", title: "New York Yankees vs Los Angeles Dodgers", venue: "Dodger Stadium", date: "September 19, 2026", art: "baseball", focus: 0.6,
+         teams: [Team(short: "NYY", color: Color(red: 0.05, green: 0.14, blue: 0.30)),
+                 Team(short: "LAD", color: Color(red: 0.0, green: 0.35, blue: 0.61))]),
+    Show(id: "l2", title: "Harry Potter and the Cursed Child", venue: "Hollywood Pantages Theatre", date: "September 6, 2026", art: "theater", focus: 0.62),
+    Show(id: "l3", title: "Los Angeles Philharmonic", venue: "Walt Disney Concert Hall", date: "May 8, 2026", art: "theater2"),
+    Show(id: "l4", title: "Red Hot Chili Peppers with special guests", venue: "Mercedes-Benz Stadium, Atlanta", date: "November 30, 2026", art: "concert", focus: 0.45, daysLeft: 13),
+])]
+
 // MARK: Page
 
 /// Which events the list shows.
@@ -92,7 +102,7 @@ struct HomeContent: View {
     @State var showing: Showing = arg("state") == "upcoming" ? .upcoming : .attended
 
     private var sections: [Season] {
-        showing == .attended ? seasons : [Season(title: "Upcoming", shows: upcoming)]
+        showing == .attended ? (arg("variant") == "long" ? longNames : seasons) : [Season(title: "Upcoming", shows: upcoming)]
     }
 
     var body: some View {
@@ -186,21 +196,39 @@ struct SearchRow: View {
 
 // MARK: Cards
 
-/// A wide paper ticket, perforated along both short sides.
+/// Where the stub starts, as a share of the ticket's width.
+let stubLine: CGFloat = 0.88
+
+/// A wide paper ticket: rounded at the left, torn along the right edge, with a notch above and below the stub line.
 struct TicketShape: Shape {
+    static let notch: CGFloat = 5.5
+
     func path(in rect: CGRect) -> Path {
-        let body = RoundedRectangle(cornerRadius: 6, style: .continuous).path(in: rect)
-        let bite: CGFloat = 3.5
-        let count = max(1, Int((rect.height - 8) / 11.5))
-        let step = rect.height / CGFloat(count)
-        var bites = Path()
-        for index in 0..<count {
-            let y = rect.minY + step * (CGFloat(index) + 0.5) - bite
-            for x in [rect.minX, rect.maxX] {
-                bites.addEllipse(in: CGRect(x: x - bite, y: y, width: bite * 2, height: bite * 2))
-            }
+        let body = UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10, style: .continuous).path(in: rect)
+        var cuts = Path()
+        func cut(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat) {
+            cuts.addEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
         }
-        return body.subtracting(bites)
+        let stub = rect.minX + rect.width * stubLine
+        cut(stub, rect.minY - 1, Self.notch)
+        cut(stub, rect.maxY + 1, Self.notch)
+        let count = max(1, Int((rect.height / 17.4).rounded()))
+        let step = rect.height / CGFloat(count)
+        for index in 0..<count {
+            cut(rect.maxX + 1, rect.minY + step * (CGFloat(index) + 0.5), 5.5)
+        }
+        return body.subtracting(cuts)
+    }
+}
+
+/// The dotted line between the two notches.
+struct StubLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var line = Path()
+        let x = rect.minX + rect.width * stubLine
+        line.move(to: CGPoint(x: x, y: rect.minY + TicketShape.notch + 2))
+        line.addLine(to: CGPoint(x: x, y: rect.maxY - TicketShape.notch - 2))
+        return line
     }
 }
 
@@ -220,49 +248,77 @@ struct Artwork: View {
     }
 }
 
-/// One event as a wide, short picture ticket.
+/// One event as a wide, short picture ticket. The stub at the right stays empty.
 struct TicketCard: View {
-    static let height: CGFloat = 122
+    @ScaledMetric(relativeTo: .caption) private var height: CGFloat = 122
     let show: Show
+
+    init(show: Show) { self.show = show }
 
     var body: some View {
         Artwork(show: show)
-            .frame(height: Self.height)
+            .frame(height: height)
             .overlay {
-                // Darker behind the words, clear over the rest of the picture.
+                // Darkest at the bottom, where the small text is.
                 LinearGradient(stops: [
-                    .init(color: .black.opacity(0.78), location: 0),
-                    .init(color: .black.opacity(0.5), location: 0.42),
-                    .init(color: .black.opacity(show.daysLeft == nil ? 0 : 0.25), location: 0.78),
-                    .init(color: .black.opacity(show.daysLeft == nil ? 0 : 0.5), location: 1),
-                ], startPoint: .leading, endPoint: .trailing)
+                    .init(color: .black.opacity(0.2), location: 0),
+                    .init(color: .black.opacity(0.45), location: 0.45),
+                    .init(color: .black.opacity(0.85), location: 0.85),
+                    .init(color: .black.opacity(0.9), location: 1),
+                ], startPoint: .top, endPoint: .bottom)
             }
-            .overlay(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(show.title).font(.heading(21, relativeTo: .title3))
-                    Text(show.venue).font(.small())
-                    Text(show.date).font(.small()).opacity(0.85)
-                }
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 14)
+            .overlay {
+                LinearGradient(colors: [.black.opacity(0.4), .clear], startPoint: .leading, endPoint: .init(x: 0.75, y: 0.5))
             }
-            .overlay(alignment: .bottomTrailing) {
-                if let countdown = show.countdown {
-                    Text(countdown)
-                        .font(.small(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.trailing, 20)
-                        .padding(.bottom, 14)
+            .overlay {
+                GeometryReader { ticket in
+                    words(width: ticket.size.width)
+                        .frame(width: ticket.size.width * stubLine, height: ticket.size.height, alignment: .bottomLeading)
+                        .overlay(alignment: .topTrailing) {
+                            TeamMarks(teams: show.teams).padding(.top, 10).padding(.trailing, 12)
+                        }
                 }
             }
-            .overlay(alignment: .topTrailing) {
-                TeamMarks(teams: show.teams).padding(.top, 14).padding(.trailing, 18)
+            .overlay {
+                StubLine().stroke(.white, style: StrokeStyle(lineWidth: 2, dash: [4.6, 4]))
             }
             .clipShape(TicketShape())
             .shadow(color: ink.opacity(0.18), radius: 7, y: 4)
+            .accessibilityElement(children: .combine)
+    }
+
+    private func words(width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let countdown = show.countdown {
+                Text(countdown).font(.host(12, .semibold, relativeTo: .caption)).lineLimit(1)
+            }
+            // Long names step down in size, then use two lines.
+            ViewThatFits(in: .horizontal) {
+                Text(show.title).font(.heading(32, relativeTo: .title)).lineLimit(1)
+                Text(show.title).font(.heading(26, relativeTo: .title)).lineLimit(1)
+                Text(show.title).font(.heading(19, relativeTo: .title3)).lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .padding(.trailing, show.teams.isEmpty ? 0 : 56)
+            }
+            .padding(.trailing, 12)
+            .padding(.bottom, 7)
+
+            HStack(alignment: .top, spacing: 0) {
+                field("Date", show.date).frame(width: width * 0.446 - 12, alignment: .leading)
+                field("Location", show.venue).padding(.trailing, 10)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.leading, 12)
+        .padding(.bottom, 13)
+    }
+
+    private func field(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label).font(.host(12, relativeTo: .caption)).foregroundStyle(.white.opacity(0.65))
+            Text(value).font(.host(12, .medium, relativeTo: .caption)).minimumScaleFactor(0.85)
+        }
+        .lineLimit(1)
     }
 }
 
@@ -274,9 +330,9 @@ struct TeamMarks: View {
         HStack(spacing: -7) {
             ForEach(teams, id: \.short) { team in
                 Text(team.short)
-                    .font(.custom("HostGrotesk-Bold", fixedSize: 10.5))
+                    .font(.custom("HostGrotesk-Bold", fixedSize: 9.5))
                     .foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
+                    .frame(width: 28, height: 28)
                     .background(team.color, in: .circle)
                     .overlay { Circle().strokeBorder(.white, lineWidth: 1.5) }
             }

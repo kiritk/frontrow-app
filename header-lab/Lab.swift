@@ -116,7 +116,7 @@ struct AutoScroll: ViewModifier {
 /// Home: the system navigation bar over the blue, and a white sheet that holds the attended events.
 /// When the next event is less than 14 days away, its picture takes over the top 35% of the screen.
 struct HomeShell: View {
-    private let upcoming = arg("variant") == "plain" ? otherUpcoming : [nextShow] + otherUpcoming
+    private let upcoming = arg("variant") != "takeover" ? otherUpcoming : [nextShow] + otherUpcoming
     /// 0 with the picture fully open, 1 once the sheet has slid up to the navigation bar.
     @State private var closed: CGFloat = 0
 
