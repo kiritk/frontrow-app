@@ -3,11 +3,17 @@ import SwiftUI
 let ink = Color(red: 0.055, green: 0.102, blue: 0.169)
 let quiet = Color(red: 0.38, green: 0.42, blue: 0.48)
 
+/// All text is in Host Grotesk except the logo. Sizes follow the reader's text size setting.
+/// Apple's own menus keep the system font: SwiftUI gives no way to change it.
 extension Font {
-    /// Event titles and section headings are in Host Grotesk; everything smaller stays in the system font.
-    static func heading(_ size: CGFloat, relativeTo style: TextStyle) -> Font {
-        .custom("HostGrotesk-Bold", size: size, relativeTo: style)
+    enum HostWeight: String { case regular = "Regular", medium = "Medium", semibold = "SemiBold", bold = "Bold" }
+
+    static func host(_ size: CGFloat, _ weight: HostWeight = .regular, relativeTo style: TextStyle = .body) -> Font {
+        .custom("HostGrotesk-" + weight.rawValue, size: size, relativeTo: style)
     }
+    static func heading(_ size: CGFloat, relativeTo style: TextStyle) -> Font { host(size, .bold, relativeTo: style) }
+    static func subhead(_ weight: HostWeight = .regular) -> Font { host(15, weight, relativeTo: .subheadline) }
+    static func small(_ weight: HostWeight = .medium) -> Font { host(13, weight, relativeTo: .footnote) }
 }
 
 // MARK: Sample events
@@ -98,7 +104,7 @@ struct HomeContent: View {
                 SectionHeader(title: section.title) {
                     if section.title != "Recent" {
                         Text(section.shows.count == 1 ? "1 event" : "\(section.shows.count) events")
-                            .font(.subheadline)
+                            .font(.subhead())
                             .foregroundStyle(quiet)
                     }
                 }
@@ -144,6 +150,7 @@ struct SearchRow: View {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .medium))
                 TextField("Search", text: $query, prompt: Text("Search your events").foregroundStyle(quiet))
+                    .font(.host(17))
             }
             .foregroundStyle(quiet)
             .padding(.horizontal, 14)
@@ -233,8 +240,8 @@ struct TicketCard: View {
             .overlay(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(show.title).font(.heading(21, relativeTo: .title3))
-                    Text(show.venue).font(.footnote.weight(.medium))
-                    Text(show.date).font(.footnote.weight(.medium)).opacity(0.85)
+                    Text(show.venue).font(.small())
+                    Text(show.date).font(.small()).opacity(0.85)
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -245,7 +252,7 @@ struct TicketCard: View {
             .overlay(alignment: .bottomTrailing) {
                 if let countdown = show.countdown {
                     Text(countdown)
-                        .font(.footnote.weight(.semibold))
+                        .font(.small(.semibold))
                         .foregroundStyle(.white)
                         .padding(.trailing, 20)
                         .padding(.bottom, 14)
@@ -267,7 +274,7 @@ struct TeamMarks: View {
         HStack(spacing: -7) {
             ForEach(teams, id: \.short) { team in
                 Text(team.short)
-                    .font(.system(size: 10.5, weight: .heavy))
+                    .font(.custom("HostGrotesk-Bold", fixedSize: 10.5))
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(team.color, in: .circle)

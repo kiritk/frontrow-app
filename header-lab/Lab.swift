@@ -220,9 +220,9 @@ struct NextEvent: View {
     var body: some View {
         Button {} label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(show.countdown ?? "").font(.subheadline.weight(.semibold))
+                Text(show.countdown ?? "").font(.subhead(.semibold))
                 Text(show.title).font(.heading(30, relativeTo: .title))
-                Text("\(show.date) at \(show.venue)").font(.subheadline).opacity(0.9)
+                Text("\(show.date) at \(show.venue)").font(.subhead()).opacity(0.9)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
