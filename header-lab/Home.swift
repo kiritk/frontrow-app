@@ -99,10 +99,14 @@ enum Showing: String, CaseIterable, Identifiable {
 struct HomeContent: View {
     /// Soonest first.
     let upcoming: [Show]
+    /// Attended events added in this session, newest first.
+    var added: [Show] = []
     @State var showing: Showing = arg("state") == "upcoming" ? .upcoming : .attended
 
     private var sections: [Season] {
-        showing == .attended ? (arg("variant") == "long" ? longNames : seasons) : [Season(title: "Upcoming", shows: upcoming)]
+        if showing == .upcoming { return [Season(title: "Upcoming", shows: upcoming)] }
+        if arg("variant") == "long" { return longNames }
+        return [Season(title: "Recent", shows: added + seasons[0].shows)] + seasons.dropFirst()
     }
 
     var body: some View {
@@ -238,10 +242,15 @@ struct Artwork: View {
     var body: some View {
         GeometryReader { frame in
             let height = max(frame.size.height, frame.size.width / 1.2)
-            Image(uiImage: UIImage(named: show.art + ".jpg")!)
-                .resizable()
-                .frame(width: frame.size.width, height: height)
-                .offset(y: -(height - frame.size.height) * show.focus)
+            if let image = UIImage(named: show.art + ".jpg") {
+                Image(uiImage: image)
+                    .resizable()
+                    .frame(width: frame.size.width, height: height)
+                    .offset(y: -(height - frame.size.height) * show.focus)
+            } else {
+                // Soccer and "other" have no picture yet.
+                HeaderBackground()
+            }
         }
         .clipped()
         .accessibilityHidden(true)

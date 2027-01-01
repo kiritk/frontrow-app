@@ -116,7 +116,15 @@ struct AutoScroll: ViewModifier {
 /// Home: the system navigation bar over the blue, and a white sheet that holds the attended events.
 /// When the next event is less than 14 days away, its picture takes over the top 35% of the screen.
 struct HomeShell: View {
-    private let upcoming = arg("variant") != "takeover" ? otherUpcoming : [nextShow] + otherUpcoming
+    @State private var added: [Show] = arg("state") == "done" ? [AddEventDemo.step("done").draft.show] : []
+    @State private var adding = arg("variant") == "add" && arg("state") != "done"
+    @State private var celebrating = arg("state") == "done"
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var upcoming: [Show] {
+        let samples = arg("variant") != "takeover" ? otherUpcoming : [nextShow] + otherUpcoming
+        return (samples + added.filter { $0.daysLeft != nil }).sorted { ($0.daysLeft ?? 0) < ($1.daysLeft ?? 0) }
+    }
     /// 0 with the picture fully open, 1 once the sheet has slid up to the navigation bar.
     @State private var closed: CGFloat = 0
 
@@ -137,7 +145,7 @@ struct HomeShell: View {
                                 .frame(height: open, alignment: .bottom)
                                 .opacity(1 - closed * 1.6)
                         }
-                        HomeContent(upcoming: upcoming)
+                        HomeContent(upcoming: upcoming, added: added.filter { $0.daysLeft == nil })
                             .frame(maxWidth: .infinity, minHeight: screen, alignment: .top)
                             .background {
                                 // Runs on past the end, so pulling up never shows the picture.
@@ -157,7 +165,7 @@ struct HomeShell: View {
                 .clipShape(.rect(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
                 .padding(.top, 11)
                 .ignoresSafeArea(edges: .bottom)
-                .overlay(alignment: .bottom) { BottomBar() }
+                .overlay(alignment: .bottom) { BottomBar { adding = true } }
                 .environment(\.colorScheme, .light)
                 .background(alignment: .top) {
                     ZStack(alignment: .top) {
@@ -187,6 +195,23 @@ struct HomeShell: View {
                     .accessibilityLabel("Share")
                 }
             }
+        }
+        .overlay { if celebrating && !reduceMotion { Confetti(held: arg("state") == "done" ? 1.3 : nil) } }
+        .sheet(isPresented: $adding) {
+            AddEventSheet(demo: .step(arg("variant") == "add" ? arg("state") : nil)) { show in
+                withAnimation(.snappy) { added.insert(show, at: 0) }
+                celebrate()
+            }
+        }
+        .sensoryFeedback(.success, trigger: added.count)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: adding) { _, now in now }
+    }
+
+    private func celebrate() {
+        celebrating = true
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            celebrating = false
         }
     }
 }
@@ -238,7 +263,8 @@ struct NextEvent: View {
 
 /// Four icons on clear glass, with the add button on its own at the right.
 struct BottomBar: View {
-    @State private var selection = 0
+    let add: () -> Void
+    @State var selection = 0
     private let tabs = [("Events", "ticket.fill"), ("Map", "map.fill"),
                         ("Stats", "chart.bar.fill"), ("Profile", "person.fill")]
 
@@ -269,7 +295,7 @@ struct BottomBar: View {
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isTabBar)
 
-            Button {} label: {
+            Button(action: add) {
                 Image(systemName: "plus")
                     .font(.system(size: 24, weight: .semibold))
                     .foregroundStyle(.white)
