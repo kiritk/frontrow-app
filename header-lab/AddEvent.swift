@@ -474,7 +474,7 @@ struct AddEventSheet: View {
             onCreate(draft.show)
             dismiss()
         } label: {
-            Text("Create Event")
+            Text("Add Event")
                 .font(.host(17, .semibold))
                 .foregroundStyle(draft.complete ? .white : Color(hex: 0x5C6878))
                 .frame(maxWidth: .infinity)
@@ -492,18 +492,21 @@ struct AddEventSheet: View {
 
 // MARK: Parts
 
-/// Navy at the top, easing into the page behind the form.
+/// Navy at the top, easing down the whole form and reaching the page color just above the button bar.
 struct SheetBackground: View {
+    /// The button bar (78) plus the home indicator area (34).
+    private let bar: CGFloat = 112
+
     var body: some View {
-        page.overlay(alignment: .top) {
+        VStack(spacing: 0) {
             LinearGradient(stops: [
                 .init(color: Color(hex: 0x0A1B3E), location: 0),
                 .init(color: Color(hex: 0x133060), location: 0.25),
-                .init(color: Color(hex: 0x2C5A96), location: 0.5),
-                .init(color: Color(hex: 0x9DB9D9), location: 0.76),
+                .init(color: Color(hex: 0x2C5A96), location: 0.52),
+                .init(color: Color(hex: 0x9DB9D9), location: 0.8),
                 .init(color: page, location: 1),
             ], startPoint: .top, endPoint: .bottom)
-            .frame(height: 400)
+            page.frame(height: bar)
         }
         .accessibilityHidden(true)
     }
