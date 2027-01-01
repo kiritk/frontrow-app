@@ -17,7 +17,7 @@ let eventTypes = [
     Choice(id: "concert", label: "Concerts", icon: "music.note"),
     Choice(id: "theater", label: "Theater", icon: "theatermasks"),
     Choice(id: "comedy", label: "Comedy", icon: "music.mic"),
-    Choice(id: "landmark", label: "Landmarks", icon: "mappin.and.ellipse"),
+    Choice(id: "landmark", label: "Landmarks", icon: "mappin"),
     Choice(id: "other", label: "Other", icon: "ellipsis"),
 ]
 let sportTypes = [
@@ -338,7 +338,7 @@ struct AddEventSheet: View {
             }
         }
         VStack(spacing: 6) {
-            FieldRow(icon: "mappin.and.ellipse", enabled: open) {
+            FieldRow(icon: "mappin", enabled: open) {
                 if draft.hasTeams && open {
                     filled(draft.home?.stadium ?? "")
                 } else {
@@ -362,7 +362,7 @@ struct AddEventSheet: View {
                 if let date = draft.date { Text(longDate(date)) } else { prompt("When was it?") }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowStyle())
         .disabled(!open)
         PhotosPicker(selection: $picked, maxSelectionCount: max(1, 6 - draft.photos.count), matching: .images) {
             FieldRow(icon: "photo.on.rectangle", enabled: open) {
@@ -375,7 +375,7 @@ struct AddEventSheet: View {
                 if open { Image(systemName: "plus").font(.system(size: 17, weight: .medium)).foregroundStyle(faint) }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowStyle())
         .disabled(!open || draft.photos.count >= 6)
         if !draft.photos.isEmpty { thumbnails }
     }
@@ -615,6 +615,13 @@ struct FieldRow<Content: View>: View {
         .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(edge, lineWidth: 1) }
         .contentShape(.rect)
         .disabled(!enabled)
+    }
+}
+
+/// Keeps a locked row as light as the text fields beside it: the plain style would dim it twice.
+struct RowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
